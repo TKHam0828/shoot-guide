@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1fae8a">
 <meta name="robots" content="noindex, nofollow">
-<meta name="app-version" content="v3.5">
+<meta name="app-version" content="v3.6">
 <meta name="description" content="식당 촬영 가이드 - 단계별 예시를 보며 그대로 찍고 저장하는 앱">
 <title>식당 촬영 가이드</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -23,7 +23,7 @@
   --fs-12:.75rem; --fs-14:.875rem; --fs-16:1rem; --fs-20:1.25rem; --fs-24:1.5rem;
   --ease:cubic-bezier(.2,0,0,1);
   --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px); --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
-  --bar-h:96px; --zoom-h:112px;
+  --bar-h:108px; --zoom-h:68px; --top-h:132px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 html,body{margin:0;height:100%;background:#000;color:var(--text);overflow:hidden;
@@ -38,6 +38,8 @@ button{font:inherit;color:inherit;}
 #app.shooting{touch-action:none;}
 #cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#111;transform-origin:50% 50%;}
 #cam.off{display:none;}
+/* 세로로 들면 찍히는 범위 전체를 그대로 보여 준다(잘라서 채우지 않는다) */
+@media (orientation:portrait){ #cam{object-fit:contain;} }
 
 /* ---- 버튼 ---- */
 .btn{min-height:var(--tap);padding:0 var(--sp-5);border-radius:var(--r-m);border:1px solid transparent;font-weight:700;
@@ -67,6 +69,10 @@ button{font:inherit;color:inherit;}
 .screen-inner{margin:auto;width:100%;display:flex;flex-direction:column;align-items:center;gap:var(--sp-4);text-align:center;}
 .hero-ic{width:56px;height:56px;color:var(--accent-text);stroke-width:1.75;}
 .screen h1{font-size:var(--fs-24);font-weight:800;}
+.how{list-style:none;margin:0;padding:var(--sp-3) var(--sp-4);width:100%;text-align:start;background:var(--surface);border-radius:var(--r-m);display:flex;flex-direction:column;gap:var(--sp-2);font-size:var(--fs-14);counter-reset:how;}
+.screen.is-error .how{display:none;}
+.how li{display:flex;gap:var(--sp-3);align-items:baseline;counter-increment:how;}
+.how li::before{content:counter(how);flex:none;width:22px;height:22px;border-radius:50%;background:var(--surface-2);color:var(--accent-text);font-size:var(--fs-12);font-weight:800;display:inline-flex;align-items:center;justify-content:center;transform:translateY(-1px);}
 .lead{color:var(--text-2);}
 .fine{font-size:var(--fs-12);color:var(--text-2);}
 .notice{width:100%;text-align:start;background:var(--surface);border:1px solid var(--accent);border-radius:var(--r-m);padding:var(--sp-3) var(--sp-4);font-size:var(--fs-14);}
@@ -78,25 +84,30 @@ button{font:inherit;color:inherit;}
 .diag-pre{font-size:var(--fs-12);color:var(--text);background:var(--surface);border-radius:var(--r-s);padding:var(--sp-2);text-align:start;white-space:pre-wrap;word-break:break-all;max-height:40vh;overflow:auto;}
 
 /* ---- 촬영 화면: 위 ---- */
-.top-bar{position:absolute;top:0;left:0;right:0;z-index:5;background:var(--scrim);
+.top-bar{position:absolute;top:0;left:0;right:0;z-index:5;background:linear-gradient(rgba(7,12,11,.9),rgba(7,12,11,.62));
   padding:calc(var(--sp-2) + var(--sat)) calc(var(--sp-3) + var(--sar)) var(--sp-2) calc(var(--sp-3) + var(--sal));display:flex;flex-direction:column;gap:var(--sp-2);}
 #progress{display:flex;gap:var(--sp-1);}
 #progress i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.28);}
 #progress i.done{background:var(--accent);} #progress i.cur{background:#fff;}
 #progress i.skip{background:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7);}
-.top-row{display:flex;align-items:center;gap:var(--sp-2);min-height:var(--tap);}
+.top-row{display:flex;align-items:center;gap:var(--sp-2);min-height:32px;}
+.top-tools{display:flex;align-items:center;gap:var(--sp-2);}
+.top-tools .switch{margin-inline-end:auto;}
+.top-tools .btn,.top-tools .switch{min-height:44px;padding:0 var(--sp-3);border-radius:999px;font-size:var(--fs-14);gap:6px;}
+.top-tools .ic{width:18px;height:18px;}
+.top-tools .long{display:none;}
 .count{background:var(--accent);color:var(--on-accent);font-weight:800;border-radius:999px;padding:var(--sp-1) var(--sp-3);font-size:var(--fs-14);font-variant-numeric:tabular-nums;white-space:nowrap;}
 .name{font-size:var(--fs-16);font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .badge{font-size:var(--fs-12);font-weight:700;border-radius:var(--r-s);padding:2px var(--sp-2);white-space:nowrap;}
 .badge.req{background:var(--danger-solid);color:#fff;} .badge.opt{background:#4f5e5a;color:#fff;}
-.rec-pill{position:absolute;z-index:6;left:50%;transform:translateX(-50%);top:calc(var(--sat) + 96px);display:none;align-items:center;gap:var(--sp-2);
+.rec-pill{position:absolute;z-index:6;left:50%;transform:translateX(-50%);top:calc(var(--sat) + var(--top-h));display:none;align-items:center;gap:var(--sp-2);
   background:#c4261a;color:#fff;font-weight:800;border-radius:999px;padding:var(--sp-2) var(--sp-4);font-variant-numeric:tabular-nums;}
 .rec-pill.show{display:inline-flex;}
 .rec-pill::before{content:"";width:10px;height:10px;border-radius:50%;background:#fff;}
 #app.recording::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;box-shadow:inset 0 0 0 4px var(--rec);}
 
 /* ---- 예시 영상 PIP ---- */
-#pip-col{position:absolute;left:calc(var(--sp-3) + var(--sal));top:calc(var(--sat) + 96px);z-index:6;display:flex;flex-direction:column;gap:var(--sp-2);width:96px;}
+#pip-col{position:absolute;left:calc(var(--sp-3) + var(--sal));top:calc(var(--sat) + var(--top-h));z-index:6;display:flex;flex-direction:column;gap:var(--sp-2);width:96px;}
 #pipv{display:block;width:96px;height:171px;object-fit:cover;border-radius:var(--r-m);border:2px solid var(--accent);background:#111;opacity:var(--po,.85);transition:width .2s var(--ease),height .2s var(--ease);}
 #pip-col.big{width:168px;} #pip-col.big #pipv{width:168px;height:299px;}
 #pip-ctl{display:flex;flex-direction:column;gap:var(--sp-1);width:168px;}
@@ -104,23 +115,22 @@ button{font:inherit;color:inherit;}
 #pip-ctl input[type=range]{width:96px;height:var(--tap);margin:0;accent-color:var(--accent);}
 #pip-col[data-m=ovl]{inset:0;left:0;top:0;width:auto;pointer-events:none;}
 #pip-col[data-m=ovl] #pipv{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;z-index:0;}
-#pip-col[data-m=ovl] #pip-ctl{position:absolute;left:calc(var(--sp-3) + var(--sal));top:calc(var(--sat) + 96px);pointer-events:auto;z-index:1;}
+#pip-col[data-m=ovl] #pip-ctl{position:absolute;left:calc(var(--sp-3) + var(--sal));top:calc(var(--sat) + var(--top-h));pointer-events:auto;z-index:1;}
 #pip-col[data-m=off] #pipv{display:none;}
 #pip-col[data-m=win] #pipv{cursor:pointer;}
 
 /* ---- 아래: 줌 줄 · 요령 · 촬영 버튼 ---- */
 #zoom-ui{position:absolute;z-index:6;left:calc(var(--sp-3) + var(--sal));right:calc(var(--sp-3) + var(--sar));bottom:calc(var(--bar-h) + var(--sab));
-  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-1) var(--sp-2);min-height:var(--zoom-h);align-content:flex-end;padding-bottom:var(--sp-2);}
-.seg{display:flex;gap:var(--sp-1);background:var(--scrim);border:1px solid var(--line);border-radius:var(--r-m);padding:var(--sp-1);}
-/* v3.5: 배율 버튼 6개는 한 줄 전체, 소리 스위치는 슬라이더 줄 왼쪽 */
-#zoom-ui .seg{order:1;flex:1 0 100%;min-width:0;}
-#zoom-ui .switch{order:4;flex:none;padding:0 var(--sp-2);} #zoom-ui .switch .long{display:none;}
-#zoom-ui .zoom-line{flex:1 1 0;min-width:0;}
-.seg button{flex:1 1 0;min-width:0;padding:0;min-height:var(--tap);border-radius:var(--r-s);border:0;background:transparent;font-weight:700;cursor:pointer;white-space:nowrap;}
-.seg button.on{background:var(--accent);color:var(--on-accent);}
-.zoom-line{order:5;flex:1 0 100%;display:flex;align-items:center;gap:var(--sp-2);}
-#zoom-range{flex:1;min-width:0;height:var(--tap);margin:0;accent-color:var(--accent);}
-#zoom-lbl{background:var(--scrim);border-radius:var(--r-s);padding:var(--sp-1) var(--sp-2);font-size:var(--fs-12);font-weight:800;font-variant-numeric:tabular-nums;min-width:72px;text-align:center;white-space:nowrap;}
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:var(--sp-1);min-height:var(--zoom-h);padding-bottom:var(--sp-2);pointer-events:none;}
+#zoom-ui > *{pointer-events:auto;}
+/* 배율: 기본 카메라처럼 가운데 알약 하나. 켜진 칸에 지금 배율이 뜬다 */
+.seg{display:flex;gap:2px;background:var(--scrim);border-radius:999px;padding:var(--sp-1);}
+.seg button{width:var(--tap);height:var(--tap);flex:none;padding:0;border-radius:50%;border:0;background:transparent;font-weight:700;font-size:var(--fs-14);font-variant-numeric:tabular-nums;cursor:pointer;white-space:nowrap;
+  transition:background-color .15s var(--ease),transform .15s var(--ease);}
+.seg button.on{background:var(--accent);color:var(--on-accent);font-weight:800;}
+.seg button:active{transform:scale(.94);}
+#zoom-lbl{background:var(--warn-bg);color:var(--warn-text);border-radius:999px;padding:2px var(--sp-3);font-size:var(--fs-12);font-weight:700;white-space:nowrap;}
+@media (max-width:359px){ .seg button{width:44px;height:44px;} }
 .switch{position:relative;display:inline-flex;align-items:center;gap:var(--sp-2);min-height:var(--tap);padding:0 var(--sp-3);background:var(--scrim);border:1px solid var(--line);border-radius:var(--r-m);font-size:var(--fs-14);font-weight:700;white-space:nowrap;}
 .switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;}
 .sw{width:38px;height:22px;border-radius:11px;background:#5b6b67;position:relative;transition:background-color .15s var(--ease);flex:none;}
@@ -129,9 +139,10 @@ button{font:inherit;color:inherit;}
 .switch input:checked ~ .sw-text::after{content:" 켬";} .switch input:not(:checked) ~ .sw-text::after{content:" 끔";}
 .switch:focus-within{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px rgba(0,0,0,.6);}
 .guide-panel{position:absolute;z-index:5;left:calc(var(--sp-3) + var(--sal));right:calc(var(--sp-3) + var(--sar));bottom:calc(var(--bar-h) + var(--zoom-h) + var(--sab) + var(--sp-2));
-  background:var(--scrim-2);border:1px solid var(--line);border-radius:var(--r-l);overflow:hidden;display:flex;flex-direction:column;max-height:calc(100dvh - var(--sat) - 96px - var(--bar-h) - var(--zoom-h) - var(--sab) - var(--sp-4));}
+  background:var(--scrim-2);border:1px solid rgba(255,255,255,.12);border-radius:var(--r-l);overflow:hidden;display:flex;flex-direction:column;max-height:calc(100dvh - var(--sat) - var(--top-h) - var(--bar-h) - var(--zoom-h) - var(--sab) - var(--sp-4));}
 .guide-head{display:flex;align-items:center;gap:var(--sp-2);width:100%;min-height:var(--tap);padding:var(--sp-2) var(--sp-4);background:transparent;border:0;text-align:start;cursor:pointer;}
-.guide-tip{flex:1;font-size:var(--fs-14);font-weight:700;line-height:1.35;}
+.guide-tip{flex:1;font-size:var(--fs-16);font-weight:700;line-height:1.35;}
+.guide-tip::before{content:"이렇게 찍으세요";display:block;font-size:var(--fs-12);font-weight:700;color:var(--accent-text);margin-bottom:2px;}
 .guide-head .ic{transition:transform .15s var(--ease);} .guide-head[aria-expanded=true] .ic{transform:rotate(180deg);}
 #guide-body{padding:0 var(--sp-4) var(--sp-3);display:flex;flex-direction:column;gap:var(--sp-2);overflow-y:auto;}
 #app.guide-open #pip-col[data-m=win]{visibility:hidden;}
@@ -140,10 +151,10 @@ button{font:inherit;color:inherit;}
 .bullets{margin:0;padding-inline-start:18px;font-size:var(--fs-14);line-height:1.5;}
 .avoid{font-size:var(--fs-14);color:var(--danger-text);} .avoid b{color:#ffd4ce;}
 #zoom-note{font-size:var(--fs-12);color:var(--text-2);}
-.bottom-bar{position:absolute;left:0;right:0;bottom:0;z-index:5;background:var(--scrim);
+.bottom-bar{position:absolute;left:0;right:0;bottom:0;z-index:5;background:linear-gradient(rgba(7,12,11,.5),rgba(7,12,11,.9));
   padding:var(--sp-3) calc(var(--sp-5) + var(--sar)) calc(var(--sp-3) + var(--sab)) calc(var(--sp-5) + var(--sal));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:var(--sp-3);min-height:var(--bar-h);}
 .bottom-bar #btn-skip{justify-self:start;} .bottom-bar #btn-retake{justify-self:end;}
-.rec-btn{width:76px;height:76px;border-radius:50%;border:4px solid #fff;background:transparent;position:relative;cursor:pointer;padding:0;}
+.rec-btn{width:80px;height:80px;border-radius:50%;border:4px solid #fff;background:rgba(0,0,0,.25);position:relative;cursor:pointer;padding:0;}
 .rec-btn .dot{position:absolute;inset:7px;border-radius:50%;background:var(--rec);transition:inset .15s var(--ease),border-radius .15s var(--ease);}
 .rec-btn.recording .dot{inset:21px;border-radius:6px;}
 
@@ -181,8 +192,15 @@ button{font:inherit;color:inherit;}
 #summary-screen:not([hidden]) ~ .toast{bottom:calc(150px + var(--sab));}
 #upd{position:absolute;left:var(--sp-3);right:var(--sp-3);top:calc(var(--sp-3) + var(--sat));z-index:40;background:var(--warn-bg);color:var(--warn-text);border-radius:var(--r-m);padding:var(--sp-2) var(--sp-3);font-size:var(--fs-14);font-weight:700;display:flex;gap:var(--sp-2);align-items:center;}
 #upd button{margin-inline-start:auto;min-height:var(--tap);padding:0 var(--sp-4);background:#2b2100;color:#fff;border:0;border-radius:var(--r-s);font-weight:700;}
-dialog#dlg{border:1px solid var(--line);border-radius:var(--r-l);background:var(--surface);color:var(--text);padding:var(--sp-5);width:min(92vw,420px);}
-dialog#dlg::backdrop{background:rgba(0,0,0,.65);}
+dialog{border:1px solid var(--line);border-radius:var(--r-l);background:var(--surface);color:var(--text);padding:var(--sp-5);width:min(92vw,420px);}
+dialog::backdrop{background:rgba(0,0,0,.65);}
+dialog h3{font-size:var(--fs-20);margin-bottom:var(--sp-2);}
+/* 카메라 설정: 아래에서 올라오는 창, 뒤 화면이 보이게 옅은 배경 */
+#lens-dlg{margin:auto auto 0;width:100%;max-width:480px;border-radius:var(--r-l) var(--r-l) 0 0;border-bottom:0;padding:var(--sp-5) var(--sp-5) calc(var(--sp-5) + var(--sab));}
+#lens-dlg::backdrop{background:rgba(0,0,0,.3);}
+#lens-dlg[open]{display:flex;flex-direction:column;gap:var(--sp-3);}
+.field select{min-height:var(--tap);padding:0 var(--sp-3);border-radius:var(--r-s);border:1px solid var(--line);background:var(--surface-2);color:var(--text);font:inherit;width:100%;}
+.field select:disabled{opacity:.55;}
 #dlg h3{font-size:var(--fs-20);margin-bottom:var(--sp-2);} #dlg p{color:var(--text-2);margin-bottom:var(--sp-5);}
 .dlg-btns{display:flex;gap:var(--sp-3);} .dlg-btns .btn{flex:1;}
 
@@ -195,7 +213,7 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.65);}
   .guide-panel{right:calc(132px + var(--sar));left:auto;width:min(46%,340px);bottom:calc(var(--zoom-h) + var(--sp-4));}
   :root{--bar-h:0px;}
   .top-bar{right:calc(120px + var(--sar));}
-  #pip-col,.rec-pill{top:calc(var(--sat) + 84px);}
+  #pip-col,.rec-pill{top:calc(var(--sat) + 124px);}
   #pip-col{width:72px;} #pipv{width:72px;height:128px;} #pip-col.big{width:128px;} #pip-col.big #pipv{width:128px;height:228px;}
   #pip-ctl{width:128px;}
   #zoom-ui{left:calc(150px + var(--sal));}
@@ -220,6 +238,11 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.65);}
       <svg class="ic hero-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h1.5l1.2-2h6.6l1.2 2H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg>
       <h1 id="start-title">식당 촬영 가이드</h1>
       <p class="lead" id="perm-msg">9장면을 순서대로 찍고, 마지막에 한 번에 저장해요.</p>
+      <ol class="how" id="how-list">
+        <li>장면마다 예시 영상을 보고 그대로 찍어요</li>
+        <li>못 찍는 장면은 건너뛰고, 마지막에 다시 찍을 수 있어요</li>
+        <li>다 찍으면 파일 하나(zip)로 저장해 보내요</li>
+      </ol>
       <div id="resume-box" class="notice" hidden role="status"></div>
       <label class="field" for="shopname">
         <span class="field-label">가게 이름</span>
@@ -229,7 +252,7 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.65);}
       <button id="btn-start-cam" class="btn btn-primary btn-lg" style="width:100%">카메라 켜기</button>
       <p class="fine">소리는 기본으로 녹음하지 않아요. 필요하면 촬영 화면에서 「소리 녹음」을 켜세요.</p>
       <div class="foot">
-        <div class="ver" id="ver0">식당 촬영 가이드 v3.5</div>
+        <div class="ver" id="ver0">식당 촬영 가이드 v3.6</div>
         <div class="ver diag" id="diag0" title="길게 누르면 상세"></div>
       </div>
     </div>
@@ -242,7 +265,11 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.65);}
       <span class="count" id="count" aria-label="현재 단계">1/9</span>
       <h2 class="name" id="item-name">간판</h2>
       <span class="badge req" id="req-badge">필수</span>
-      <button class="btn btn-glass" id="btn-camoff">카메라 끄기</button>
+    </div>
+    <div class="top-tools">
+      <label class="switch"><input type="checkbox" id="opt-audio"><span class="sw" aria-hidden="true"></span><span class="sw-text">소리<span class="long"> 녹음</span></span></label>
+      <button class="btn btn-glass" id="btn-lens"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>카메라 설정</button>
+      <button class="btn btn-glass" id="btn-camoff">끄기</button>
     </div>
   </header>
 
@@ -258,7 +285,7 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.65);}
 
   <div class="guide-panel" id="guide-panel" hidden>
     <button class="guide-head" id="guide-toggle" aria-expanded="false" aria-controls="guide-body">
-      <span class="guide-tip" id="guide-tip">이렇게 찍으세요</span>
+      <span class="guide-tip" id="guide-tip"></span>
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
     </button>
     <div id="guide-body" hidden>
@@ -274,14 +301,11 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.65);}
   </div>
 
   <div id="zoom-ui" hidden>
-    <label class="switch"><input type="checkbox" id="opt-audio"><span class="sw" aria-hidden="true"></span><span class="sw-text">소리<span class="long"> 녹음</span></span></label>
+    <span id="zoom-lbl" hidden aria-live="polite"></span>
     <div class="seg" role="group" aria-label="확대 배율">
-      <button data-z="0.6" id="z-wide" hidden>0.6x</button><button data-z="1">1x</button><button data-z="2">2x</button><button data-z="3">3x</button><button data-z="5">5x</button><button data-z="10">10x</button>
+      <button data-z="0.6" id="z-wide" hidden>.6</button><button data-z="1">1</button><button data-z="2">2</button><button data-z="3">3</button><button data-z="5">5</button><button data-z="10">10</button>
     </div>
-    <div class="zoom-line">
-      <input id="zoom-range" type="range" min="1" max="10" step="0.1" value="1" aria-label="확대 슬라이더">
-      <span id="zoom-lbl" aria-live="off">1.0x</span>
-    </div>
+    <input id="zoom-range" type="range" min="1" max="10" step="0.1" value="1" hidden aria-hidden="true" tabindex="-1">
   </div>
 
   <div class="bottom-bar" id="bottom-bar" hidden>
@@ -310,7 +334,7 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.65);}
         <p class="fine">찍어 둔 영상이 이 폰에서 모두 지워져요.</p>
       </div>
       <div class="foot">
-        <p class="ver" id="ver">식당 촬영 가이드 v3.5</p>
+        <p class="ver" id="ver">식당 촬영 가이드 v3.6</p>
         <p class="ver diag" id="diag" title="길게 누르면 상세"></p>
       </div>
     </div>
@@ -324,6 +348,18 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.65);}
   </section>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="lens-dlg" aria-labelledby="lens-title">
+    <h3 id="lens-title">카메라 설정</h3>
+    <p class="fine">화면이 휴대폰 기본 카메라와 다르게 보이면 다른 카메라를 골라 보세요. 고른 값은 이 폰에 저장돼요.</p>
+    <label class="field" for="lens-main"><span class="field-label">기본 렌즈 (1배)</span><select id="lens-main"></select></label>
+    <label class="field" for="lens-wide"><span class="field-label">0.6배 렌즈 (넓게)</span><select id="lens-wide"></select></label>
+    <p class="fine" id="lens-res"></p>
+    <div class="dlg-btns">
+      <button type="button" id="lens-auto" class="btn btn-secondary">자동 선택</button>
+      <button type="button" id="lens-close" class="btn btn-primary">닫기</button>
+    </div>
+  </dialog>
 
   <dialog id="dlg" aria-labelledby="dlg-title" aria-describedby="dlg-body">
     <form method="dialog">
@@ -546,7 +582,7 @@ function loadSteps(){ STEPS = STEPS_DATA.steps; }
 /* ===== 카메라 수명주기 (v3) =====
  * 영상 전용 스트림만 잡고, 마이크는 「소리」를 켰을 때 녹화 순간에만 잡는다.
  * 화면이 숨겨지면(visibilitychange/pagehide/freeze) 모든 트랙을 stop() 해서 다른 앱의 마이크·카메라와 충돌하지 않게 한다. */
-try{ if (localStorage.getItem("shootguide_ver") !== "v3.5"){ localStorage.setItem("shootguide_audio","0"); localStorage.setItem("shootguide_ver","v3.5"); } }catch(e){}
+try{ if (localStorage.getItem("shootguide_ver") !== "v3.6"){ localStorage.setItem("shootguide_audio","0"); localStorage.setItem("shootguide_ver","v3.6"); } }catch(e){}
 /* getUserMedia 호출 기록(진단용): 어떤 요청이 audio 를 잡았는지 한눈에 */
 const _gum = [];
 if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
@@ -585,42 +621,56 @@ function pipLoad(){
   pv.loop = true;
   const pp = pv.play(); if (pp && pp.catch) pp.catch(()=>{});
 }
-/* 렌즈(v3.5): 휴대폰 기본 카메라와 같은 후면 기본 렌즈를 쓴다.
- * 처음 한 번 후면 카메라를 하나씩 열어 확대 범위를 재고, ①1배 미만까지 되는 통합 카메라 ②라벨에 초광각·망원이 없는 것
- * ③카메라 번호가 가장 낮은 것 순서로 기본 렌즈를 정한다. 기본 렌즈가 1배 미만을 못 하면 초광각 렌즈를 0.6배 자리에 쓴다.
- * 고른 결과는 저장해 다음 실행부터는 바로 연다. */
-const LENS_KEY = "shootguide_lens_v35";
-try{ localStorage.removeItem("shootguide_lens"); }catch(e){}
+/* 렌즈(v3.6): 휴대폰 기본 카메라와 같은 후면 기본 렌즈 + 화각 그대로.
+ * ①해상도는 센서 기준(가로 1920x1080)으로 요청한다. 세로 9:16으로 요청하면 일부 폰에서 가운데만 잘려 약 3배 확대처럼 보였다(v3.5까지의 문제).
+ *   세로로 든 화면인데 가로 영상이 오면 그때만 세로 요청으로 바꾼다.
+ * ②처음 한 번 후면 카메라를 하나씩 열어 확대 범위를 재고 기본 렌즈·0.6배 렌즈를 정한다. 「카메라 설정」에서 직접 고를 수도 있다(저장됨). */
+const LENS_KEY = "shootguide_lens_v36";
+try{ localStorage.removeItem("shootguide_lens"); localStorage.removeItem("shootguide_lens_v35"); }catch(e){}
 const NOT_MAIN = /ultra|wide[\s-]*angle|tele|망원|초광각|macro|depth|마크로/i;
 const IS_BACK = /back|rear|environment|후면/i;
+const IS_FRONT = /front|user|전면/i;
 const IS_WIDE = /ultra|초광각/i;
-const CAM_BASE = {width:{ideal:1080}, height:{ideal:1920}};
 const Z_MAX = 10, WIDE_BASE = 0.6;
 let lensInfo = "", lensMain = null, lensWide = null, onWide = false, lensBusy = false, pendingZ = 1;
+let lensRows = [], lensManual = {main:false, wide:false};
 let hw = {min:1, max:1, step:0.1}, mainMin = 1, digZ = 1, recCanvas = false;
 const camIdx = (l)=>{ const m = /camera2?\s+(\d+)/i.exec(l||""); return m ? +m[1] : 99; };
 const zr = (c)=>(c && c.zoom && c.zoom.max > c.zoom.min) ? {min:c.zoom.min, max:c.zoom.max} : {min:1, max:1};
+const fz = (v)=>(Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : v.toFixed(1).replace(/^0\./, "."));
 const isRec = ()=>{ try{ return !!(recorder && recorder.state === "recording"); }catch(e){ return false; } };
 async function gum(vc){ return navigator.mediaDevices.getUserMedia({video: vc, audio: false}); }
+async function openCam(sel){
+  const st = await gum(Object.assign({}, sel, {width:{ideal:1920}, height:{ideal:1080}}));
+  try{
+    const t = st.getVideoTracks()[0], s = t.getSettings ? t.getSettings() : {};
+    if (s.width && s.height && window.innerHeight > window.innerWidth && s.width > s.height) await t.applyConstraints({width:{ideal:1080}, height:{ideal:1920}});
+  }catch(e){}
+  return st;
+}
+function camRes(){ try{ const s = vtrack.getSettings(); return (s.width||"?") + "×" + (s.height||"?"); }catch(e){ return "?"; } }
+function saveLens(){ try{ if (lensMain) localStorage.setItem(LENS_KEY, JSON.stringify({main:lensMain, wide:lensWide, info:lensInfo, rows:lensRows, manual:lensManual})); }catch(e){} }
 async function pickLenses(st){
   const cur = st.getVideoTracks()[0], curId = cur.getSettings && cur.getSettings().deviceId;
-  const ds = (await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput");
-  const backs = ds.filter(d=>IS_BACK.test(d.label||"") && !/front|user|전면/i.test(d.label||""));
-  lensMain = curId || null; lensWide = null;
-  if (backs.length < 2){
-    lensInfo = (cur.label || "라벨 없음") + " (후면 카메라 " + backs.length + "개)";
-  } else {
-    const curZ = zr(cur.getCapabilities && cur.getCapabilities());
-    st.getTracks().forEach(t=>t.stop()); st = null;
-    const rows = [];
-    for (let i = 0; i < backs.length; i++){
-      const d = backs[i]; let z = {min:1, max:1}, ok = true;
-      if (d.deviceId === curId) z = curZ;
-      else { try{ const s = await gum({deviceId:{exact:d.deviceId}}); const t = s.getVideoTracks()[0]; z = zr(t.getCapabilities && t.getCapabilities()); s.getTracks().forEach(x=>x.stop()); }catch(e){ ok = false; } }
-      const n = camIdx(d.label);
-      rows.push({id:d.deviceId, label:d.label||"?", min:z.min, max:z.max, ok, ord:(n === 99 ? 50 + i : n), n});
-    }
-    const live = rows.filter(r=>r.ok);
+  const ds = (await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput" && d.deviceId);
+  const isBack = (d)=>IS_BACK.test(d.label||"") && !IS_FRONT.test(d.label||"");
+  const backs = ds.filter(isBack);
+  const curZ = zr(cur.getCapabilities && cur.getCapabilities());
+  lensMain = curId || null; lensWide = null; lensManual = {main:false, wide:false};
+  const probe = backs.length >= 2;
+  if (probe){ st.getTracks().forEach(t=>t.stop()); st = null; }
+  const rows = [];
+  for (let i = 0; i < ds.length; i++){
+    const d = ds[i]; let z = {min:1, max:1}, ok = true;
+    if (d.deviceId === curId) z = curZ;
+    else if (probe && isBack(d)){ try{ const s = await gum({deviceId:{exact:d.deviceId}}); const t = s.getVideoTracks()[0]; z = zr(t.getCapabilities && t.getCapabilities()); s.getTracks().forEach(x=>x.stop()); }catch(e){ ok = false; } }
+    const n = camIdx(d.label);
+    rows.push({id:d.deviceId, label:d.label||"카메라", min:z.min, max:z.max, ok, back:isBack(d), ord:(n === 99 ? 50 + i : n), n});
+  }
+  if (!rows.some(r=>r.id === curId) && curId) rows.push({id:curId, label:cur.label||"카메라", min:curZ.min, max:curZ.max, ok:true, back:true, ord:0, n:99});
+  lensRows = rows;
+  if (probe){
+    const live = rows.filter(r=>r.ok && r.back);
     const rank = (r)=>(r.min < 0.99 ? 0 : 1000) + (NOT_MAIN.test(r.label) ? 500 : 0) + r.ord;
     const main = live.slice().sort((a,b)=>rank(a)-rank(b))[0];
     let wide = null, guess = false;
@@ -630,57 +680,113 @@ async function pickLenses(st){
     }
     if (main) lensMain = main.id;
     lensWide = wide ? wide.id : null;
-    lensInfo = "기본 " + (main ? main.label : "?") + " / 0.6배 " + (main && main.min < 0.99 ? "기본 렌즈가 직접 지원" : (wide ? wide.label + (guess ? " (추정)" : "") : "없음"))
-      + " / 후보 " + rows.map(r=>r.label + "[" + (r.ok ? r.min.toFixed(1) + "~" + r.max.toFixed(1) : "열기 실패") + "]").join(" | ");
-    try{ st = await gum(Object.assign({deviceId:{exact:lensMain}}, CAM_BASE)); }
-    catch(e){ st = await gum(Object.assign({facingMode:{ideal:"environment"}}, CAM_BASE)); lensMain = st.getVideoTracks()[0].getSettings().deviceId || null; lensWide = null; }
+    lensInfo = "기본 " + (main ? main.label : "?") + " / 0.6배 " + (main && main.min < 0.99 ? "기본 렌즈가 직접 지원" : (wide ? wide.label + (guess ? " (추정)" : "") : "없음"));
+    try{ st = await openCam({deviceId:{exact:lensMain}}); }
+    catch(e){ st = await openCam({facingMode:{ideal:"environment"}}); lensMain = st.getVideoTracks()[0].getSettings().deviceId || null; lensWide = null; }
+  } else {
+    lensInfo = "기본 " + (cur.label || "라벨 없음") + " (후면 카메라 " + backs.length + "개)";
   }
-  try{ if (lensMain) localStorage.setItem(LENS_KEY, JSON.stringify({main:lensMain, wide:lensWide, info:lensInfo})); }catch(e){}
+  lensInfo += " / 후보 " + rows.map(r=>r.label + "[" + (r.ok ? r.min.toFixed(1) + "~" + r.max.toFixed(1) : "열기 실패") + "]").join(" | ");
+  saveLens();
   return st;
+}
+function attachCam(st){
+  stream = st; vtrack = stream.getVideoTracks()[0];
+  const v = $("cam"); v.srcObject = stream; v.classList.remove("off");
+  return v.play().catch(()=>{});
 }
 async function acquireCamera(){
   if (stream && stream.getVideoTracks().some(t=>t.readyState==="live")) return;
   let cfg = null; try{ cfg = JSON.parse(localStorage.getItem(LENS_KEY) || "null"); }catch(e){}
   let st = null;
   if (cfg && cfg.main){
-    try{ st = await gum(Object.assign({deviceId:{exact:cfg.main}}, CAM_BASE)); lensMain = cfg.main; lensWide = cfg.wide || null; lensInfo = cfg.info || ""; }
+    try{ st = await openCam({deviceId:{exact:cfg.main}}); lensMain = cfg.main; lensWide = cfg.wide || null; lensInfo = cfg.info || ""; lensRows = cfg.rows || []; lensManual = cfg.manual || {main:false, wide:false}; }
     catch(e){ try{ localStorage.removeItem(LENS_KEY); }catch(e2){} }
   }
   if (!st){
-    st = await gum(Object.assign({facingMode:{ideal:"environment"}}, CAM_BASE));   // 권한을 받아야 라벨이 보인다
+    st = await openCam({facingMode:{ideal:"environment"}});   // 권한을 받아야 카메라 이름이 보인다
     const first = st;
     try{ st = await pickLenses(st); }catch(e){ st = null; }
     if (!st || !st.getVideoTracks().some(t=>t.readyState==="live")){
       try{ first.getTracks().forEach(t=>t.stop()); }catch(e){}
-      st = await gum(Object.assign({facingMode:{ideal:"environment"}}, CAM_BASE));
+      st = await openCam({facingMode:{ideal:"environment"}});
     }
   }
   onWide = false;
-  stream = st;
-  vtrack = stream.getVideoTracks()[0];
-  const v = $("cam");
-  v.srcObject = stream; v.classList.remove("off");
-  try{ await v.play(); }catch(e){}
+  await attachCam(st);
   setupZoom();
 }
-/* 0.6배 ↔ 1배 이상: 기본 렌즈가 1배 미만을 못 할 때만 초광각 렌즈로 갈아 끼운다(녹화 중에는 바꾸지 않는다) */
+/* 0.6배 ↔ 1배 이상: 기본 렌즈가 1배 미만을 못 할 때만 0.6배 렌즈로 갈아 끼운다(녹화 중에는 바꾸지 않는다) */
 async function switchLens(wide){
   if (lensBusy) return; lensBusy = true;
   try{
     stream.getTracks().forEach(t=>{ try{ t.stop(); }catch(e){} });
-    try{ stream = await gum(Object.assign({deviceId:{exact: wide ? lensWide : lensMain}}, CAM_BASE)); onWide = wide; }
+    let st;
+    try{ st = await openCam({deviceId:{exact: wide ? lensWide : lensMain}}); onWide = wide; }
     catch(e){
       if (wide){ lensWide = null; toast("0.6배 렌즈를 열지 못해 기본 렌즈로 찍어요"); }
-      stream = await gum(Object.assign(lensMain && wide ? {deviceId:{exact:lensMain}} : {facingMode:{ideal:"environment"}}, CAM_BASE)); onWide = false;
+      st = await openCam(lensMain && wide ? {deviceId:{exact:lensMain}} : {facingMode:{ideal:"environment"}}); onWide = false;
     }
-    vtrack = stream.getVideoTracks()[0];
-    const v = $("cam"); v.srcObject = stream; try{ await v.play(); }catch(e){}
+    await attachCam(st);
     readCaps(); zoomUI();
   }catch(e){ lensBusy = false; showPermError(e); return; }
   lensBusy = false;
   applyZoom(onWide ? Math.min(pendingZ, 0.99) : Math.max(pendingZ, 1));
   if (typeof updDiag === "function") updDiag();
 }
+
+/* ---- 카메라 설정(직접 고르기) ---- */
+function lensName(r){
+  const m = /camera2?\s+(\d+)/i.exec(r.label||"");
+  const side = IS_FRONT.test(r.label||"") ? "전면" : (IS_BACK.test(r.label||"") ? "후면" : "");
+  const nm = m ? (side || "카메라") + " " + m[1] + "번" : (r.label || "카메라");
+  return nm + (r.ok === false ? " · 열기 실패" : (r.max > r.min ? " · 확대 " + (+r.min.toFixed(1)) + "~" + (+r.max.toFixed(1)) + "배" : ""));
+}
+function fillLensDlg(){
+  const opt = (v, t, sel)=>{ const o = document.createElement("option"); o.value = v; o.textContent = t; o.selected = sel; return o; };
+  const a = $("lens-main"), b = $("lens-wide"); a.textContent = ""; b.textContent = "";
+  const rows = lensRows.length ? lensRows : [{id:lensMain||"", label:(vtrack && vtrack.label)||"카메라", min:hw.min, max:hw.max, ok:true}];
+  rows.forEach(r=>a.appendChild(opt(r.id, lensName(r), r.id === lensMain)));
+  b.appendChild(opt("", mainMin < 0.99 ? "필요 없음 (기본 렌즈가 직접 지원)" : "쓰지 않음", !lensWide));
+  rows.filter(r=>r.id !== lensMain && !IS_FRONT.test(r.label||"")).forEach(r=>b.appendChild(opt(r.id, lensName(r), r.id === lensWide)));
+  b.disabled = mainMin < 0.99;
+  $("lens-res").textContent = "지금 화면: " + ((vtrack && vtrack.label) || "카메라") + " · " + camRes() + (lensManual.main || lensManual.wide ? " · 직접 고름" : " · 자동 선택");
+}
+async function reopenMain(){
+  lensBusy = true;
+  try{
+    if (stream) stream.getTracks().forEach(t=>{ try{ t.stop(); }catch(e){} });
+    onWide = false;
+    await attachCam(await openCam({deviceId:{exact:lensMain}}));
+    setupZoom();
+  }catch(e){ toast("그 카메라를 열지 못했어요. 다른 것을 골라 주세요"); try{ await attachCam(await openCam({facingMode:{ideal:"environment"}})); setupZoom(); }catch(e2){} }
+  lensBusy = false;
+  if (typeof updDiag === "function") updDiag();
+}
+(function lensDlgUI(){
+  const dlg = $("lens-dlg");
+  $("btn-lens").addEventListener("click", ()=>{
+    if (isRec()){ toast("녹화 중에는 바꿀 수 없어요"); return; }
+    fillLensDlg(); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+  });
+  $("lens-close").addEventListener("click", ()=>{ if (dlg.close) dlg.close(); else dlg.removeAttribute("open"); });
+  $("lens-main").addEventListener("change", async (e)=>{
+    lensMain = e.target.value; lensManual.main = true; if (lensWide === lensMain) lensWide = null;
+    saveLens(); await reopenMain(); fillLensDlg();
+  });
+  $("lens-wide").addEventListener("change", async (e)=>{
+    lensWide = e.target.value || null; lensManual.wide = true; saveLens();
+    if (onWide) await reopenMain(); else { zoomUI(); applyZoom(1); }
+    fillLensDlg();
+  });
+  $("lens-auto").addEventListener("click", async ()=>{
+    try{ localStorage.removeItem(LENS_KEY); }catch(e){}
+    if (stream) stream.getTracks().forEach(t=>{ try{ t.stop(); }catch(e){} });
+    stream = null; vtrack = null;
+    try{ await acquireCamera(); }catch(e){ showPermError(e); }
+    fillLensDlg(); toast("자동 선택으로 되돌렸어요");
+  });
+})();
 
 /* ---- 줌: 0.6(또는 기본 렌즈 최소)~10배. 하드웨어 줌을 먼저 쓰고 모자란 만큼만 디지털 확대 ---- */
 function readCaps(){
@@ -696,12 +802,17 @@ function zoomMin(){ return mainMin < 0.99 ? Math.max(mainMin, 0.5) : (lensWide ?
 function zoomUI(){
   const mn = zoomMin();
   const r = $("zoom-range"); r.min = mn; r.max = Z_MAX; r.step = 0.1;
-  const wb = $("z-wide"); wb.hidden = mn >= 0.99; wb.dataset.z = mn < 0.99 ? mn : WIDE_BASE; wb.textContent = (mn < 0.99 ? mn : WIDE_BASE).toFixed(1) + "x";
+  const wb = $("z-wide"); wb.hidden = mn >= 0.99; wb.dataset.z = mn < 0.99 ? mn : WIDE_BASE;
   const hwTop = onWide ? 1 : hw.max;
-  $("zoom-note").textContent = "기본 렌즈 · " + (mn < 0.99 ? mn.toFixed(1) : "1") + "~10배 · 버튼이나 두 손가락으로"
+  $("zoom-note").textContent = "확대 " + (mn < 0.99 ? fz(mn) : "1") + "~10배 · 숫자 버튼이나 두 손가락으로"
     + (hwTop < Z_MAX - 0.01 ? " (" + (hwTop > 1.05 ? Math.floor(hwTop) + "배 넘으면" : "확대하면") + " 디지털 확대라 화질 저하)" : "");
 }
 function setupZoom(){ readCaps(); zoomUI(); applyZoom(1); }
+function paintChips(z){
+  const bs = [...document.querySelectorAll("#zoom-ui button[data-z]")].filter(b=>!b.hidden);
+  let act = bs[0]; bs.forEach(b=>{ if (+b.dataset.z <= z + 0.05) act = b; });
+  bs.forEach(b=>{ const on = b === act; b.classList.toggle("on", on); b.textContent = on ? fz(z) + "x" : fz(+b.dataset.z); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+}
 function applyZoom(z){
   z = Math.min(Z_MAX, Math.max(zoomMin(), z));
   pendingZ = z;
@@ -714,9 +825,9 @@ function applyZoom(z){
   if (isRec() && !recCanvas) dig = 1;      // 원본 트랙을 녹화 중이면 디지털 확대는 화면에만 보이고 안 찍히므로 막는다
   digZ = dig; z = base * hwZ * dig;
   zoomVal = z;
-  $("zoom-lbl").textContent = z.toFixed(1) + "x" + (dig > 1.001 ? " 디지털" : "");
+  const lb = $("zoom-lbl"); lb.hidden = !(dig > 1.001); lb.textContent = "디지털 확대 · 화질이 떨어져요";
   $("zoom-range").value = z;
-  document.querySelectorAll("#zoom-ui button[data-z]").forEach(b=>b.classList.toggle("on", Math.abs(+b.dataset.z - z) < 0.06));
+  paintChips(z);
   if (zoomCaps){ try{ vtrack.applyConstraints({advanced:[{zoom:hwZ}]}).catch(()=>{}); }catch(e){} }
   $("cam").style.transform = dig > 1.001 ? `scale(${dig})` : "";
 }
@@ -777,7 +888,7 @@ function diagLine(){
 function diagDetail(){
   const d = diagInfo();
   return ["버전 " + APP_VER + " · 화면 " + phase + " · " + (document.hidden ? "숨김" : "보임") + " · 포커스 " + document.hasFocus(),
-    "카메라 렌즈: " + (lensInfo || "아직 없음"),
+    "카메라 렌즈: " + (lensInfo || "아직 없음") + " / 해상도 " + (vtrack ? camRes() : "-") + (lensManual.main || lensManual.wide ? " / 직접 고름" : ""),
     "활성 트랙: " + (d.tr.map(t=>t.kind+"("+(t.label||"").slice(0,18)+")").join(", ") || "없음"),
     "재생 중 video: " + (d.vids.map(v=>v.id||"video").join(", ") || "없음"),
     "마이크 설정: " + (localStorage.getItem("shootguide_audio")==="1" ? "켜짐" : "꺼짐"),
@@ -992,7 +1103,7 @@ function showSummary(){
   prepShare();
 }
 
-const APP_VER = "v3.5";
+const APP_VER = "v3.6";
 
 /* ---- zip 만들기: 무압축(STORE), 외부 라이브러리·인터넷 없이 동작 ---- */
 const CRC_T = (()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = (c&1) ? (0xEDB88320^(c>>>1)) : (c>>>1); t[n]=c>>>0; } return t; })();
