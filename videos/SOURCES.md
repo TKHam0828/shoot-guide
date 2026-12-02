@@ -1,18 +1,20 @@
-# 예시 영상 출처·라이선스 (식당 촬영 가이드 앱 v3, 2026-12-02)
+# 예시 영상 출처 (식당 촬영 가이드 앱 v3.7, 2026-12-03)
 
-모든 클립은 Pexels(https://www.pexels.com) 무료 영상입니다. Pexels License: 상업적 이용 가능, 출처 표기 의무 없음(https://www.pexels.com/license/). 로그인 없이 받음.
-가공: 세로 240x426, 15fps, 4초 구간, 소리 제거, H.264 재인코딩(파일당 25~96KB, 합계 약 0.5MB). 얼굴이 정면으로 나오는 컷·상호 로고가 있는 컷은 쓰지 않음.
+사장님 지시(12/3 「먹대디 중심으로 예시 다시 구성」)로 9장면 예시를 유튜브 「먹대디」(@muk_daddy, 청주 맛집 쇼츠) 영상의 컷으로 바꿨다.
+가공: 세로 240x426, 15fps, 1~3초 구간, 소리 제거, H.264 재인코딩. 원본 자막과 좌상단 「먹대디」 표시는 그대로 둠(출처 표시).
 
-| 단계 | 파일 | 원본(Pexels 영상 번호) | 내용 | 비고 |
-|---|---|---|---|---|
-| 1 간판 | videos/step_01.mp4 | 4543684 https://www.pexels.com/video/4543684/ | 밤 카페 조명 간판(영문 CAFE) | 실영상, 가공=중앙 크롭 |
-| 2 입장 | videos/step_02.mp4 | 12719014 https://www.pexels.com/video/12719014/ | 뒷모습으로 문을 열고 들어가는 컷 | 실영상 |
-| 3 내부 | videos/step_03.mp4 | 34950655 https://www.pexels.com/video/34950655/ | 빈 식당 내부 패닝 | 실영상 |
-| 4 메뉴판 | videos/step_04.mp4 | (Pexels 아님) 앱 기존 예시 그림 | 메뉴판 정면 화면에 줌·패닝 움직임을 준 영상 | 맞는 무료 컷 없음(메뉴판 컷은 사람·상호가 함께 나옴) → 그림+카메라 움직임으로 대체 |
-| 5 대표 음식 | videos/step_05.mp4 | 30125713 https://www.pexels.com/video/30125713/ | 접시 위로 크림을 붓는 디저트 클로즈업 | 실영상 |
-| 6 다른 각도 | videos/step_06.mp4 | 9435415 https://www.pexels.com/video/9435415/ | 냄비 요리를 높은 각도로 | 실영상 |
-| 7 서브 메뉴 | videos/step_07.mp4 | 8908333 https://www.pexels.com/video/8908333/ | 공기밥을 젓가락으로 | 실영상(손만) |
-| 8 먹는 모습 | videos/step_08.mp4 | 7438341 https://www.pexels.com/video/7438341/ | 젓가락으로 국수를 드는 손 | 실영상(얼굴 없음) |
-| 9 영업정보 | videos/step_09.mp4 | 6529560 https://www.pexels.com/video/6529560/ | OPEN 네온 사인(영업 중 표시) | 실영상, 가로 원본을 블러 배경 위에 배치 |
+★주의: 먹대디 영상은 저작권이 먹대디에게 있다. 사용 허락을 받은 것이 아니다. 앱 주소가 공개(GitHub Pages)이므로,
+외부(식당 사장님들)에 배포하기 전에는 ①먹대디 허락을 받거나 ②우리 촬영본(12/3 점심 촬영분 등)으로 바꾼다.
+이전 예시(Pexels 무료 영상)는 scratchpad\261203_먹대디예시\backup_v36\ 에 있다.
 
-원본은 Pexels 다운로드 버튼(https://www.pexels.com/download/video/<번호>/)으로 받았고, 원본 파일은 저장소에 넣지 않았습니다.
+| 단계 | 파일 | 원본 | 구간 | 내용 | 속도 |
+|---|---|---|---|---|---|
+| 1 | videos/step_01.mp4 | https://www.youtube.com/shorts/3375_nTFeyc | 30.0~31.3초 | 가게 건물과 간판 전체 | 0.6배속 |
+| 2 | videos/step_02.mp4 | https://www.youtube.com/shorts/Zej0Cdqpsn0 | 0.0~0.9초 | 입구 계단으로 다가가는 첫 시선 | 0.4배속 |
+| 3 | videos/step_03.mp4 | https://www.youtube.com/shorts/3375_nTFeyc | 25.0~25.9초 | 넓은 홀 내부 | 0.5배속 |
+| 4 | videos/step_04.mp4 | https://www.youtube.com/shorts/o_jYmMWutiY | 4.2~4.9초 | 가격이 보이는 주문 화면(메뉴·가격) | 0.3배속 |
+| 5 | videos/step_05.mp4 | https://www.youtube.com/shorts/3375_nTFeyc | 12.7~14.0초 | 불판 위 대표 고기 클로즈업 | 0.6배속 |
+| 6 | videos/step_06.mp4 | https://www.youtube.com/shorts/3375_nTFeyc | 9.1~10.4초 | 같은 상을 위에서 본 각도 | 0.6배속 |
+| 7 | videos/step_07.mp4 | https://www.youtube.com/shorts/3375_nTFeyc | 4.2~5.3초 | 된장찌개(곁들임) | 0.5배속 |
+| 8 | videos/step_08.mp4 | https://www.youtube.com/shorts/JwrqUL441T4 | 28.0~28.7초 | 김에 싸서 드는 손 | 0.3배속 |
+| 9 | videos/step_09.mp4 | https://www.youtube.com/shorts/kZDkox0P9Ag | 29.4~30.5초 | 가게 안내문(행사 안내) | 0.6배속 |
