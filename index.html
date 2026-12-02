@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1fae8a">
 <meta name="robots" content="noindex, nofollow">
-<meta name="app-version" content="v3.4">
+<meta name="app-version" content="v3.5">
 <meta name="description" content="식당 촬영 가이드 - 단계별 예시를 보며 그대로 찍고 저장하는 앱">
 <title>식당 촬영 가이드</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -112,7 +112,11 @@ button{font:inherit;color:inherit;}
 #zoom-ui{position:absolute;z-index:6;left:calc(var(--sp-3) + var(--sal));right:calc(var(--sp-3) + var(--sar));bottom:calc(var(--bar-h) + var(--sab));
   display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-1) var(--sp-2);min-height:var(--zoom-h);align-content:flex-end;padding-bottom:var(--sp-2);}
 .seg{display:flex;gap:var(--sp-1);background:var(--scrim);border:1px solid var(--line);border-radius:var(--r-m);padding:var(--sp-1);}
-.seg button{min-width:var(--tap);min-height:var(--tap);border-radius:var(--r-s);border:0;background:transparent;font-weight:700;cursor:pointer;}
+/* v3.5: 배율 버튼 6개는 한 줄 전체, 소리 스위치는 슬라이더 줄 왼쪽 */
+#zoom-ui .seg{order:1;flex:1 0 100%;min-width:0;}
+#zoom-ui .switch{order:4;flex:none;padding:0 var(--sp-2);} #zoom-ui .switch .long{display:none;}
+#zoom-ui .zoom-line{flex:1 1 0;min-width:0;}
+.seg button{flex:1 1 0;min-width:0;padding:0;min-height:var(--tap);border-radius:var(--r-s);border:0;background:transparent;font-weight:700;cursor:pointer;white-space:nowrap;}
 .seg button.on{background:var(--accent);color:var(--on-accent);}
 .zoom-line{order:5;flex:1 0 100%;display:flex;align-items:center;gap:var(--sp-2);}
 #zoom-range{flex:1;min-width:0;height:var(--tap);margin:0;accent-color:var(--accent);}
@@ -225,7 +229,7 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.65);}
       <button id="btn-start-cam" class="btn btn-primary btn-lg" style="width:100%">카메라 켜기</button>
       <p class="fine">소리는 기본으로 녹음하지 않아요. 필요하면 촬영 화면에서 「소리 녹음」을 켜세요.</p>
       <div class="foot">
-        <div class="ver" id="ver0">식당 촬영 가이드 v3.4</div>
+        <div class="ver" id="ver0">식당 촬영 가이드 v3.5</div>
         <div class="ver diag" id="diag0" title="길게 누르면 상세"></div>
       </div>
     </div>
@@ -272,10 +276,10 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.65);}
   <div id="zoom-ui" hidden>
     <label class="switch"><input type="checkbox" id="opt-audio"><span class="sw" aria-hidden="true"></span><span class="sw-text">소리<span class="long"> 녹음</span></span></label>
     <div class="seg" role="group" aria-label="확대 배율">
-      <button data-z="1">1x</button><button data-z="2">2x</button><button data-z="3">3x</button>
+      <button data-z="0.6" id="z-wide" hidden>0.6x</button><button data-z="1">1x</button><button data-z="2">2x</button><button data-z="3">3x</button><button data-z="5">5x</button><button data-z="10">10x</button>
     </div>
     <div class="zoom-line">
-      <input id="zoom-range" type="range" min="1" max="4" step="0.1" value="1" aria-label="확대 슬라이더">
+      <input id="zoom-range" type="range" min="1" max="10" step="0.1" value="1" aria-label="확대 슬라이더">
       <span id="zoom-lbl" aria-live="off">1.0x</span>
     </div>
   </div>
@@ -306,7 +310,7 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.65);}
         <p class="fine">찍어 둔 영상이 이 폰에서 모두 지워져요.</p>
       </div>
       <div class="foot">
-        <p class="ver" id="ver">식당 촬영 가이드 v3.4</p>
+        <p class="ver" id="ver">식당 촬영 가이드 v3.5</p>
         <p class="ver diag" id="diag" title="길게 누르면 상세"></p>
       </div>
     </div>
@@ -542,7 +546,7 @@ function loadSteps(){ STEPS = STEPS_DATA.steps; }
 /* ===== 카메라 수명주기 (v3) =====
  * 영상 전용 스트림만 잡고, 마이크는 「소리」를 켰을 때 녹화 순간에만 잡는다.
  * 화면이 숨겨지면(visibilitychange/pagehide/freeze) 모든 트랙을 stop() 해서 다른 앱의 마이크·카메라와 충돌하지 않게 한다. */
-try{ if (localStorage.getItem("shootguide_ver") !== "v3.4"){ localStorage.setItem("shootguide_audio","0"); localStorage.setItem("shootguide_ver","v3.4"); } }catch(e){}
+try{ if (localStorage.getItem("shootguide_ver") !== "v3.5"){ localStorage.setItem("shootguide_audio","0"); localStorage.setItem("shootguide_ver","v3.5"); } }catch(e){}
 /* getUserMedia 호출 기록(진단용): 어떤 요청이 audio 를 잡았는지 한눈에 */
 const _gum = [];
 if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
@@ -552,7 +556,7 @@ if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
 let phase = "start";          // start | shoot | summary
 let vtrack = null;            // 현재 영상 트랙
 let zoomCaps = null;          // 하드웨어 줌 {min,max,step} 또는 null(디지털 줌)
-let zoomVal = 1, digMax = 4;
+let zoomVal = 1;
 let audioStream = null, recStream = null, canvasRaf = 0, relAfterStop = false;
 const $app = $("app");
 
@@ -581,33 +585,77 @@ function pipLoad(){
   pv.loop = true;
   const pp = pv.play(); if (pp && pp.catch) pp.catch(()=>{});
 }
-/* 렌즈: 항상 기본(메인) 후면 렌즈. 라벨에 초광각·망원 등이 없는 후면 카메라를 우선하고, 판별 불가면 facingMode 기본값 그대로.
- * 고른 deviceId 는 저장해 다음 실행에도 같은 렌즈를 쓴다. */
-const LENS_KEY = "shootguide_lens";
+/* 렌즈(v3.5): 휴대폰 기본 카메라와 같은 후면 기본 렌즈를 쓴다.
+ * 처음 한 번 후면 카메라를 하나씩 열어 확대 범위를 재고, ①1배 미만까지 되는 통합 카메라 ②라벨에 초광각·망원이 없는 것
+ * ③카메라 번호가 가장 낮은 것 순서로 기본 렌즈를 정한다. 기본 렌즈가 1배 미만을 못 하면 초광각 렌즈를 0.6배 자리에 쓴다.
+ * 고른 결과는 저장해 다음 실행부터는 바로 연다. */
+const LENS_KEY = "shootguide_lens_v35";
+try{ localStorage.removeItem("shootguide_lens"); }catch(e){}
 const NOT_MAIN = /ultra|wide[\s-]*angle|tele|망원|초광각|macro|depth|마크로/i;
 const IS_BACK = /back|rear|environment|후면/i;
-let lensInfo = "";
+const IS_WIDE = /ultra|초광각/i;
+const CAM_BASE = {width:{ideal:1080}, height:{ideal:1920}};
+const Z_MAX = 10, WIDE_BASE = 0.6;
+let lensInfo = "", lensMain = null, lensWide = null, onWide = false, lensBusy = false, pendingZ = 1;
+let hw = {min:1, max:1, step:0.1}, mainMin = 1, digZ = 1, recCanvas = false;
+const camIdx = (l)=>{ const m = /camera2?\s+(\d+)/i.exec(l||""); return m ? +m[1] : 99; };
+const zr = (c)=>(c && c.zoom && c.zoom.max > c.zoom.min) ? {min:c.zoom.min, max:c.zoom.max} : {min:1, max:1};
+const isRec = ()=>{ try{ return !!(recorder && recorder.state === "recording"); }catch(e){ return false; } };
 async function gum(vc){ return navigator.mediaDevices.getUserMedia({video: vc, audio: false}); }
+async function pickLenses(st){
+  const cur = st.getVideoTracks()[0], curId = cur.getSettings && cur.getSettings().deviceId;
+  const ds = (await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput");
+  const backs = ds.filter(d=>IS_BACK.test(d.label||"") && !/front|user|전면/i.test(d.label||""));
+  lensMain = curId || null; lensWide = null;
+  if (backs.length < 2){
+    lensInfo = (cur.label || "라벨 없음") + " (후면 카메라 " + backs.length + "개)";
+  } else {
+    const curZ = zr(cur.getCapabilities && cur.getCapabilities());
+    st.getTracks().forEach(t=>t.stop()); st = null;
+    const rows = [];
+    for (let i = 0; i < backs.length; i++){
+      const d = backs[i]; let z = {min:1, max:1}, ok = true;
+      if (d.deviceId === curId) z = curZ;
+      else { try{ const s = await gum({deviceId:{exact:d.deviceId}}); const t = s.getVideoTracks()[0]; z = zr(t.getCapabilities && t.getCapabilities()); s.getTracks().forEach(x=>x.stop()); }catch(e){ ok = false; } }
+      const n = camIdx(d.label);
+      rows.push({id:d.deviceId, label:d.label||"?", min:z.min, max:z.max, ok, ord:(n === 99 ? 50 + i : n), n});
+    }
+    const live = rows.filter(r=>r.ok);
+    const rank = (r)=>(r.min < 0.99 ? 0 : 1000) + (NOT_MAIN.test(r.label) ? 500 : 0) + r.ord;
+    const main = live.slice().sort((a,b)=>rank(a)-rank(b))[0];
+    let wide = null, guess = false;
+    if (main && main.min >= 0.99){
+      wide = live.find(r=>r.id !== main.id && IS_WIDE.test(r.label)) || null;
+      if (!wide){ wide = live.find(r=>r.id !== main.id && r.n === 2) || null; guess = !!wide; }   // 안드로이드 관례: 후면 2번 = 초광각(추정)
+    }
+    if (main) lensMain = main.id;
+    lensWide = wide ? wide.id : null;
+    lensInfo = "기본 " + (main ? main.label : "?") + " / 0.6배 " + (main && main.min < 0.99 ? "기본 렌즈가 직접 지원" : (wide ? wide.label + (guess ? " (추정)" : "") : "없음"))
+      + " / 후보 " + rows.map(r=>r.label + "[" + (r.ok ? r.min.toFixed(1) + "~" + r.max.toFixed(1) : "열기 실패") + "]").join(" | ");
+    try{ st = await gum(Object.assign({deviceId:{exact:lensMain}}, CAM_BASE)); }
+    catch(e){ st = await gum(Object.assign({facingMode:{ideal:"environment"}}, CAM_BASE)); lensMain = st.getVideoTracks()[0].getSettings().deviceId || null; lensWide = null; }
+  }
+  try{ if (lensMain) localStorage.setItem(LENS_KEY, JSON.stringify({main:lensMain, wide:lensWide, info:lensInfo})); }catch(e){}
+  return st;
+}
 async function acquireCamera(){
   if (stream && stream.getVideoTracks().some(t=>t.readyState==="live")) return;
-  const base = {width:{ideal:1080}, height:{ideal:1920}};
-  const saved = localStorage.getItem(LENS_KEY);
+  let cfg = null; try{ cfg = JSON.parse(localStorage.getItem(LENS_KEY) || "null"); }catch(e){}
   let st = null;
-  if (saved){ try{ st = await gum(Object.assign({deviceId:{exact:saved}}, base)); }catch(e){ localStorage.removeItem(LENS_KEY); } }
-  if (!st) st = await gum(Object.assign({facingMode:{ideal:"environment"}}, base));
-  // 라벨은 권한 허용 뒤에야 보인다 → 기본 렌즈가 아닌 것이 잡혔고 더 나은 후보가 있으면 한 번만 바꾼다
-  try{
-    const ds = (await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput");
-    const cur = st.getVideoTracks()[0], curId = cur.getSettings && cur.getSettings().deviceId;
-    const backs = ds.filter(d=>IS_BACK.test(d.label||"") && !/front|user|전면/i.test(d.label||""));
-    const main = backs.find(d=>!NOT_MAIN.test(d.label||""));
-    lensInfo = (cur.label || "라벨 없음") + " / 후보 " + (ds.map(d=>d.label||"?").join(" | ") || "없음");
-    if (main && main.deviceId !== curId && (NOT_MAIN.test(cur.label||"") || !IS_BACK.test(cur.label||"")) && !saved){
-      try{ const st2 = await gum(Object.assign({deviceId:{exact:main.deviceId}}, base)); st.getTracks().forEach(t=>t.stop()); st = st2; lensInfo = (st2.getVideoTracks()[0].label||"") + " (기본 렌즈로 교체) / 후보 " + ds.map(d=>d.label||"?").join(" | "); }catch(e){}
+  if (cfg && cfg.main){
+    try{ st = await gum(Object.assign({deviceId:{exact:cfg.main}}, CAM_BASE)); lensMain = cfg.main; lensWide = cfg.wide || null; lensInfo = cfg.info || ""; }
+    catch(e){ try{ localStorage.removeItem(LENS_KEY); }catch(e2){} }
+  }
+  if (!st){
+    st = await gum(Object.assign({facingMode:{ideal:"environment"}}, CAM_BASE));   // 권한을 받아야 라벨이 보인다
+    const first = st;
+    try{ st = await pickLenses(st); }catch(e){ st = null; }
+    if (!st || !st.getVideoTracks().some(t=>t.readyState==="live")){
+      try{ first.getTracks().forEach(t=>t.stop()); }catch(e){}
+      st = await gum(Object.assign({facingMode:{ideal:"environment"}}, CAM_BASE));
     }
-    const id2 = st.getVideoTracks()[0].getSettings && st.getVideoTracks()[0].getSettings().deviceId;
-    if (id2) localStorage.setItem(LENS_KEY, id2);
-  }catch(e){}
+  }
+  onWide = false;
   stream = st;
   vtrack = stream.getVideoTracks()[0];
   const v = $("cam");
@@ -615,33 +663,62 @@ async function acquireCamera(){
   try{ await v.play(); }catch(e){}
   setupZoom();
 }
+/* 0.6배 ↔ 1배 이상: 기본 렌즈가 1배 미만을 못 할 때만 초광각 렌즈로 갈아 끼운다(녹화 중에는 바꾸지 않는다) */
+async function switchLens(wide){
+  if (lensBusy) return; lensBusy = true;
+  try{
+    stream.getTracks().forEach(t=>{ try{ t.stop(); }catch(e){} });
+    try{ stream = await gum(Object.assign({deviceId:{exact: wide ? lensWide : lensMain}}, CAM_BASE)); onWide = wide; }
+    catch(e){
+      if (wide){ lensWide = null; toast("0.6배 렌즈를 열지 못해 기본 렌즈로 찍어요"); }
+      stream = await gum(Object.assign(lensMain && wide ? {deviceId:{exact:lensMain}} : {facingMode:{ideal:"environment"}}, CAM_BASE)); onWide = false;
+    }
+    vtrack = stream.getVideoTracks()[0];
+    const v = $("cam"); v.srcObject = stream; try{ await v.play(); }catch(e){}
+    readCaps(); zoomUI();
+  }catch(e){ lensBusy = false; showPermError(e); return; }
+  lensBusy = false;
+  applyZoom(onWide ? Math.min(pendingZ, 0.99) : Math.max(pendingZ, 1));
+  if (typeof updDiag === "function") updDiag();
+}
 
-/* ---- 줌: 하드웨어 줌 우선, 없으면 디지털 줌 ---- */
-function setupZoom(){
+/* ---- 줌: 0.6(또는 기본 렌즈 최소)~10배. 하드웨어 줌을 먼저 쓰고 모자란 만큼만 디지털 확대 ---- */
+function readCaps(){
   zoomCaps = null;
   try{
     const c = vtrack.getCapabilities && vtrack.getCapabilities();
     if (c && c.zoom && c.zoom.max > c.zoom.min) zoomCaps = {min:c.zoom.min, max:c.zoom.max, step:c.zoom.step || 0.1};
   }catch(e){}
-  const mn = zoomCaps ? zoomCaps.min : 1, mx = zoomCaps ? zoomCaps.max : digMax;
-  const r = $("zoom-range"); r.min = mn; r.max = mx; r.step = zoomCaps ? zoomCaps.step : 0.1;
-  document.querySelectorAll("#zoom-ui button[data-z]").forEach(b=>{ b.hidden = +b.dataset.z > mx + 0.001; });
-  $("zoom-note").textContent = "기본 렌즈 고정 · 확대는 버튼이나 두 손가락으로" + (zoomCaps ? "" : " (디지털 줌: 확대하면 화질 저하)");
-  applyZoom(Math.max(mn, 1));
+  hw = zoomCaps || {min:1, max:1, step:0.1};
+  if (!onWide) mainMin = hw.min;
 }
+function zoomMin(){ return mainMin < 0.99 ? Math.max(mainMin, 0.5) : (lensWide ? WIDE_BASE : 1); }
+function zoomUI(){
+  const mn = zoomMin();
+  const r = $("zoom-range"); r.min = mn; r.max = Z_MAX; r.step = 0.1;
+  const wb = $("z-wide"); wb.hidden = mn >= 0.99; wb.dataset.z = mn < 0.99 ? mn : WIDE_BASE; wb.textContent = (mn < 0.99 ? mn : WIDE_BASE).toFixed(1) + "x";
+  const hwTop = onWide ? 1 : hw.max;
+  $("zoom-note").textContent = "기본 렌즈 · " + (mn < 0.99 ? mn.toFixed(1) : "1") + "~10배 · 버튼이나 두 손가락으로"
+    + (hwTop < Z_MAX - 0.01 ? " (" + (hwTop > 1.05 ? Math.floor(hwTop) + "배 넘으면" : "확대하면") + " 디지털 확대라 화질 저하)" : "");
+}
+function setupZoom(){ readCaps(); zoomUI(); applyZoom(1); }
 function applyZoom(z){
-  const mn = zoomCaps ? zoomCaps.min : 1, mx = zoomCaps ? zoomCaps.max : digMax;
-  z = Math.min(mx, Math.max(mn, z));
+  z = Math.min(Z_MAX, Math.max(zoomMin(), z));
+  pendingZ = z;
+  const wantWide = mainMin >= 0.99 && !!lensWide && z < 0.995;
+  if (wantWide !== onWide && !isRec() && !lensBusy && stream){ switchLens(wantWide); return; }
+  const base = onWide ? WIDE_BASE : 1;
+  const rel = Math.max(z / base, hw.min);
+  const hwZ = Math.min(rel, hw.max);
+  let dig = rel / hwZ;
+  if (isRec() && !recCanvas) dig = 1;      // 원본 트랙을 녹화 중이면 디지털 확대는 화면에만 보이고 안 찍히므로 막는다
+  digZ = dig; z = base * hwZ * dig;
   zoomVal = z;
-  $("zoom-lbl").textContent = z.toFixed(1) + "x" + (zoomCaps ? "" : " 디지털");
+  $("zoom-lbl").textContent = z.toFixed(1) + "x" + (dig > 1.001 ? " 디지털" : "");
   $("zoom-range").value = z;
   document.querySelectorAll("#zoom-ui button[data-z]").forEach(b=>b.classList.toggle("on", Math.abs(+b.dataset.z - z) < 0.06));
-  if (zoomCaps){
-    $("cam").style.transform = "";
-    try{ vtrack.applyConstraints({advanced:[{zoom:z}]}).catch(()=>{}); }catch(e){}
-  } else {
-    $("cam").style.transform = z > 1 ? `scale(${z})` : "";
-  }
+  if (zoomCaps){ try{ vtrack.applyConstraints({advanced:[{zoom:hwZ}]}).catch(()=>{}); }catch(e){} }
+  $("cam").style.transform = dig > 1.001 ? `scale(${dig})` : "";
 }
 (function pinchAndZoomUI(){
   let d0 = 0, z0 = 1;
@@ -790,14 +867,15 @@ async function startRecording(){
     try{ audioStream = await navigator.mediaDevices.getUserMedia({audio:true, video:false}); aTrack = audioStream.getAudioTracks()[0]; }
     catch(e){ toast("마이크를 켜지 못해 소리 없이 찍어요"); audioStream = null; }
   }
-  // 디지털 줌이면 확대된 화면을 캔버스로 그려 그 스트림을 녹화한다(하드웨어 줌·1x는 원본 트랙 그대로)
+  // 디지털 확대가 걸려 있으면 확대된 화면을 캔버스로 그려 그 스트림을 녹화한다(하드웨어 줌 범위 안은 원본 트랙 그대로)
   let vTracks = [vtrack];
-  if (!zoomCaps && zoomVal > 1.001){
+  recCanvas = digZ > 1.001;
+  if (recCanvas){
     const v = $("cam"), W = v.videoWidth || 1080, H = v.videoHeight || 1920;
     const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     const cx = cv.getContext("2d");
     const draw = ()=>{
-      const z = zoomVal, sw = W/z, sh = H/z;
+      const z = Math.max(1, digZ), sw = W/z, sh = H/z;
       cx.drawImage(v, (W-sw)/2, (H-sh)/2, sw, sh, 0, 0, W, H);
       canvasRaf = requestAnimationFrame(draw);
     };
@@ -914,7 +992,7 @@ function showSummary(){
   prepShare();
 }
 
-const APP_VER = "v3.4";
+const APP_VER = "v3.5";
 
 /* ---- zip 만들기: 무압축(STORE), 외부 라이브러리·인터넷 없이 동작 ---- */
 const CRC_T = (()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = (c&1) ? (0xEDB88320^(c>>>1)) : (c>>>1); t[n]=c>>>0; } return t; })();
