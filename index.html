@@ -124,6 +124,7 @@
     <p id="perm-msg">식당 9단계 촬영 가이드를 시작하려면 카메라 권한이 필요합니다.<br>버튼을 누르면 카메라가 켜집니다.<br>기본은 소리 없이 촬영합니다(마이크를 쓰지 않아 다른 앱 음성 입력과 충돌하지 않습니다). 소리가 필요하면 촬영 화면의 「소리」를 켜세요.</p>
     <div id="resume-box" class="resume-box" hidden></div>
     <button id="btn-start-cam">카메라 켜기</button>
+    <div class="ver" id="ver0"></div>
   </div>
 
   <!-- 2) 촬영 화면 -->
@@ -862,6 +863,7 @@ if ("serviceWorker" in navigator){
 })();
 
 loadSteps();
+$("ver0").textContent = "식당 촬영 가이드 " + APP_VER;
 restoreProgress();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
 </script>
