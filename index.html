@@ -450,7 +450,9 @@ async function sendToPC(){
   let okCount = 0;
   for (const c of entries){
     try{
-      const base = ($("pc-addr").value||"").trim().replace(/\/+$/,"");\n      if (!base) throw new Error("no-server");\n      const r = await fetch(`${base}/upload?name=${encodeURIComponent(c.name)}`, {method:"POST", body:c.blob});
+      const base = ($("pc-addr").value||"").trim().replace(/\/+$/,"");
+      if (!base) throw new Error("no-server");
+      const r = await fetch(`${base}/upload?name=${encodeURIComponent(c.name)}`, {method:"POST", body:c.blob});
       if (r.ok) okCount++;
     }catch(e){ /* 업로드 엔드포인트가 없으면 아래 다운로드로 대체 */ }
   }
