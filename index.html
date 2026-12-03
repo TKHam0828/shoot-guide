@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1fae8a">
 <meta name="robots" content="noindex, nofollow">
-<meta name="app-version" content="v3.13">
+<meta name="app-version" content="v3.14">
 <meta name="description" content="식당 촬영 가이드 - 단계별 예시를 보며 그대로 찍고 저장하는 앱">
 <title>식당 촬영 가이드</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -226,11 +226,123 @@ dialog h3{font-size:var(--fs-20);margin-bottom:var(--sp-2);}
   .btn:not(:disabled):active{transform:none;}
 }
 #app.recording .guide-panel{display:none;}
+
+/* ---- v3.14 기본 카메라 방식 ---- */
+.screen .how{font-size:1.0625rem;}
+.modebox{border:0;margin:0;padding:0;min-width:0;width:100%;display:flex;flex-direction:column;gap:var(--sp-2);text-align:start;}
+.modebox legend{font-size:var(--fs-14);font-weight:700;padding:0;margin-bottom:var(--sp-2);}
+.mopt{position:relative;display:flex;gap:var(--sp-3);align-items:flex-start;min-height:var(--tap);padding:var(--sp-3) var(--sp-4);background:var(--surface);border:2px solid var(--line);border-radius:var(--r-m);cursor:pointer;}
+.mopt input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;}
+.mopt .rd{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--text-2);margin-top:2px;position:relative;}
+.mopt input:checked ~ .rd{border-color:var(--accent);} .mopt input:checked ~ .rd::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--accent);}
+.mopt:has(input:checked){border-color:var(--accent);background:var(--surface-2);}
+.mopt:focus-within{outline:3px solid #fff;outline-offset:2px;}
+.mopt b{display:block;font-size:var(--fs-16);} .mopt small{display:block;color:var(--text-2);font-size:var(--fs-14);line-height:1.4;}
+#native-screen{position:absolute;inset:0;z-index:10;background:var(--bg);display:flex;flex-direction:column;}
+.nat-head{padding:calc(var(--sp-3) + var(--sat)) calc(var(--sp-4) + var(--sar)) var(--sp-2) calc(var(--sp-4) + var(--sal));display:flex;flex-direction:column;gap:var(--sp-2);background:var(--surface);}
+.nat-head .top-tools{flex-wrap:wrap;}
+#n-progress{display:flex;gap:var(--sp-1);} #n-progress i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.28);}
+#n-progress i.done{background:var(--accent);} #n-progress i.cur{background:#fff;} #n-progress i.skip{background:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7);}
+.nat-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:var(--sp-3) calc(var(--sp-4) + var(--sar)) var(--sp-3) calc(var(--sp-4) + var(--sal));display:flex;flex-direction:column;gap:var(--sp-3);}
+#n-guide,#n-review{display:flex;flex-direction:column;gap:var(--sp-3);}
+#n-vid{display:block;margin:0 auto;height:min(34dvh,300px);aspect-ratio:9/16;width:auto;max-width:100%;object-fit:cover;border-radius:var(--r-m);border:2px solid var(--accent);background:#111;}
+#n-prev{display:block;margin:0 auto;max-width:100%;max-height:min(34dvh,300px);border-radius:var(--r-m);border:2px solid var(--accent);background:#111;}
+.nat-tip{font-size:var(--fs-20);font-weight:800;line-height:1.3;text-align:center;}
+.nat-txt{font-size:1.0625rem;line-height:1.5;}
+#n-review h3{font-size:var(--fs-20);text-align:center;}
+#n-info{text-align:center;font-size:1.0625rem;color:var(--text-2);}
+.nat-warn{background:var(--warn-bg);color:var(--warn-text);border-radius:var(--r-m);padding:var(--sp-3);font-weight:700;font-size:1.0625rem;line-height:1.4;}
+.nat-info{background:var(--surface-2);color:var(--text);border:1px solid var(--accent);border-radius:var(--r-m);padding:var(--sp-3);font-size:1.0625rem;line-height:1.4;}
+.nat-auto{text-align:center;font-weight:700;color:var(--accent-text);font-size:1.0625rem;}
+.nat-foot{background:var(--surface);border-top:1px solid var(--line);padding:var(--sp-3) calc(var(--sp-4) + var(--sar)) calc(var(--sp-3) + var(--sab)) calc(var(--sp-4) + var(--sal));}
+#n-foot-guide,#n-foot-review{display:flex;flex-direction:column;gap:var(--sp-2);}
+.nat-hint{font-size:1.0625rem;line-height:1.4;background:rgba(31,174,138,.18);border-radius:var(--r-s);padding:var(--sp-2) var(--sp-3);text-align:start;}
+.nat-row{display:flex;gap:var(--sp-2);} .nat-row > *{flex:1;min-width:0;}
+.nat-row .btn{padding:0 var(--sp-2);font-size:var(--fs-14);}
+.nat-row .btn-lg{font-size:var(--fs-16);}
+.filebtn{position:relative;overflow:hidden;text-align:center;}
+.filebtn input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;font-size:0;}
+.filebtn:focus-within{outline:3px solid #fff;outline-offset:2px;}
+.nat-help{font-size:1.0625rem;background:var(--surface);border-radius:var(--r-m);padding:var(--sp-2) var(--sp-3);}
+.nat-help summary{min-height:var(--tap);display:flex;align-items:center;font-weight:700;cursor:pointer;}
+.nat-help div{line-height:1.5;margin-bottom:var(--sp-2);} .nat-help .btn{width:100%;}
+.gp-native{display:flex;align-items:center;gap:var(--sp-2);padding:0 var(--sp-3) var(--sp-2);flex-wrap:wrap;}
+.gp-native .btn{min-height:44px;padding:0 var(--sp-3);font-size:var(--fs-14);}
+.gp-native .fine{flex:1;min-width:140px;}
+.skip-box .sum-row{flex-wrap:wrap;} .skip-box .sum-row .nm{flex:1 1 120px;min-width:120px;}
+.zip-note{font-size:var(--fs-14);font-weight:700;color:var(--warn-bg);}
+#mode-dlg{margin:auto auto 0;width:100%;max-width:480px;border-radius:var(--r-l) var(--r-l) 0 0;border-bottom:0;padding:var(--sp-5) var(--sp-5) calc(var(--sp-5) + var(--sab));}
+#mode-dlg::backdrop{background:rgba(0,0,0,.3);}
+#mode-dlg[open]{display:flex;flex-direction:column;gap:var(--sp-3);}
+#first-dlg{font-size:1.125rem;line-height:1.5;} #first-dlg h3{font-size:1.4rem;margin-bottom:var(--sp-3);}
+#first-dlg ol{margin:0 0 var(--sp-3);padding-inline-start:24px;display:flex;flex-direction:column;gap:var(--sp-2);}
+#first-dlg p{margin-bottom:var(--sp-4);color:var(--text-2);}
+#first-dlg .dlg-btns{flex-direction:column;} #first-dlg .btn{min-height:56px;}
 </style>
 </head>
 <body>
 <main id="app">
   <video id="cam" autoplay playsinline muted class="off" aria-label="카메라 미리보기"></video>
+
+  <!-- v3.14 기본 카메라 방식: 장면 안내 → 기본 카메라 → 자동 저장·다음 -->
+  <section id="native-screen" hidden aria-labelledby="n-name">
+    <header class="nat-head">
+      <div id="n-progress" role="progressbar" aria-label="촬영 진행" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"></div>
+      <div class="top-row">
+        <span class="count" id="n-count" aria-label="현재 단계">1/10</span>
+        <h2 class="name" id="n-name">간판</h2>
+        <span class="badge req" id="n-badge">필수</span>
+      </div>
+      <div class="top-tools">
+        <button class="btn btn-glass" id="n-back" type="button" hidden>← 앞 장면 다시 찍기</button>
+        <button class="btn btn-glass" id="n-settings" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>카메라 설정</button>
+      </div>
+    </header>
+    <div class="nat-body">
+      <div id="n-msg" class="nat-warn" role="status" hidden></div>
+      <div id="n-guide">
+        <video id="n-vid" muted loop playsinline autoplay preload="auto" aria-label="예시 영상"></video>
+        <p class="nat-tip" id="n-tip"></p>
+        <ul class="bullets nat-txt" id="n-bullets"></ul>
+        <p class="avoid nat-txt" id="n-avoid"></p>
+        <button id="n-skip" class="btn btn-secondary" type="button">이 장면 건너뛰기</button>
+        <details class="nat-help" id="n-help"><summary>화면이 흔들리게 찍혀요?</summary>
+          <div>손떨림 보정은 대부분의 휴대폰 기본 카메라에 이미 켜져 있어요. 그래도 흔들리면 이렇게 해 보세요.<br>
+          ① 두 손으로 팔꿈치를 몸에 붙이고 천천히 걸어요.<br>
+          ② 삼성 갤럭시: 카메라 → 동영상 → 설정(톱니바퀴)에서 「동영상 손떨림 보정」(또는 「슈퍼 안정화」)을 켜요. 기종마다 이름이 조금 달라요.<br>
+          ③ 아이폰: 카메라에서 「동영상」을 고르고, 화면 위쪽 달리는 사람 모양(액션 모드)이 보이면 눌러 켜요(아이폰 14 이상).</div>
+          <button id="n-card-again" class="btn btn-secondary" type="button">촬영 안내 다시 보기</button>
+        </details>
+      </div>
+      <div id="n-review" hidden>
+        <h3 id="n-rtitle"></h3>
+        <video id="n-prev" controls playsinline preload="metadata" aria-label="방금 찍은 영상 미리보기"></video>
+        <p id="n-info"></p>
+        <div id="n-warns"></div>
+        <p id="n-auto" class="nat-auto" hidden role="status">2초 뒤 다음 장면으로 넘어가요</p>
+      </div>
+    </div>
+    <footer class="nat-foot">
+      <div id="n-foot-guide">
+        <p class="nat-hint" id="n-hint"></p>
+        <label id="n-lost-l" class="btn btn-primary btn-lg filebtn" hidden><span>방금 찍은 영상 넣기 (갤러리)</span><input type="file" id="n-lost" accept="video/*"></label>
+        <div class="nat-row" id="n-mainrow">
+          <label id="n-cam-l" class="btn btn-primary btn-lg filebtn"><span><span aria-hidden="true">📷 </span>기본 카메라로 찍기</span><input type="file" id="n-cam" accept="video/*" capture="environment"></label>
+          <button id="n-skip-big" class="btn btn-secondary btn-lg" type="button" hidden>건너뛰기</button>
+        </div>
+        <div class="nat-row">
+          <label id="n-gal-l" class="btn btn-secondary filebtn"><span>갤러리에서 고르기</span><input type="file" id="n-gal" accept="video/*"></label>
+          <button id="n-appcam" class="btn btn-secondary" type="button" title="이 장면만 앱 카메라로 찍어요">앱 카메라로 찍기</button>
+        </div>
+      </div>
+      <div id="n-foot-review" hidden>
+        <div class="nat-row">
+          <label id="n-re-l" class="btn btn-secondary btn-lg filebtn"><span>다시 찍기</span><input type="file" id="n-re" accept="video/*" capture="environment"></label>
+          <button id="n-next" class="btn btn-primary btn-lg" type="button">다음 장면</button>
+        </div>
+      </div>
+    </footer>
+  </section>
 
   <!-- 시작 · 권한 · 오류 화면 -->
   <section id="permission-screen" class="screen" aria-labelledby="start-title">
@@ -238,22 +350,18 @@ dialog h3{font-size:var(--fs-20);margin-bottom:var(--sp-2);}
       <svg class="ic hero-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h1.5l1.2-2h6.6l1.2 2H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg>
       <h1 id="start-title">식당 촬영 가이드</h1>
       <p class="lead" id="perm-msg">필수 8장면과 선택 2장면을 순서대로 찍고, 마지막에 한 번에 저장해요.</p>
-      <ol class="how" id="how-list">
-        <li>장면마다 예시 영상을 보고 그대로 찍어요</li>
-        <li>못 찍는 장면은 건너뛰고, 마지막에 다시 찍을 수 있어요</li>
-        <li>마지막 「특별한 점」에는 줄 서는 모습처럼 이 가게만의 자랑거리를 찍어요</li>
-        <li>다 찍으면 파일 하나(zip)로 저장해 보내요</li>
-      </ol>
+      <ol class="how" id="how-list"></ol>
       <div id="resume-box" class="notice" hidden role="status"></div>
       <label class="field" for="shopname">
         <span class="field-label">가게 이름</span>
         <input id="shopname" maxlength="20" placeholder="예: 우리식당" autocomplete="off" enterkeyhint="done">
         <span class="field-help">저장되는 파일 이름에 들어가요. 비워 두면 「내식당」이에요.</span>
       </label>
-      <button id="btn-start-cam" class="btn btn-primary btn-lg" style="width:100%">카메라 켜기</button>
-      <p class="fine">소리도 함께 녹음해요(처음 찍을 때 마이크 허용을 눌러 주세요). 필요 없으면 촬영 화면 위쪽 「소리」를 끄세요.</p>
+      <button id="btn-start-cam" class="btn btn-primary btn-lg" style="width:100%">시작하기</button>
+      <button id="btn-start-set" class="btn btn-secondary" style="width:100%" type="button">카메라 설정</button>
+      <p class="fine" id="fine-audio" hidden>소리도 함께 녹음해요(처음 찍을 때 마이크 허용을 눌러 주세요). 필요 없으면 촬영 화면 위쪽 「소리」를 끄세요.</p>
       <div class="foot">
-        <div class="ver" id="ver0">식당 촬영 가이드 v3.13</div>
+        <div class="ver" id="ver0">식당 촬영 가이드 v3.14</div>
         <div class="ver diag" id="diag0" title="길게 누르면 상세"></div>
       </div>
     </div>
@@ -299,6 +407,10 @@ dialog h3{font-size:var(--fs-20);margin-bottom:var(--sp-2);}
       <div class="avoid" id="guide-avoid"><b>이건 피하세요</b> — </div>
       <div id="zoom-note">기본 렌즈 고정 · 확대는 버튼이나 두 손가락으로</div>
     </div>
+    <div class="gp-native">
+      <button id="btn-scene-native" class="btn btn-secondary" type="button">이 장면은 기본 카메라로</button>
+      <span class="fine">손떨림 보정은 기본 카메라 방식에서만 돼요</span>
+    </div>
   </div>
 
   <div id="zoom-ui" hidden>
@@ -335,16 +447,20 @@ dialog h3{font-size:var(--fs-20);margin-bottom:var(--sp-2);}
         <p class="fine">찍어 둔 영상이 이 폰에서 모두 지워져요.</p>
       </div>
       <div class="foot">
-        <p class="ver" id="ver">식당 촬영 가이드 v3.13</p>
+        <p class="ver" id="ver">식당 촬영 가이드 v3.14</p>
         <p class="ver diag" id="diag" title="길게 누르면 상세"></p>
       </div>
     </div>
     <div class="sum-actions">
       <div id="save-stat" class="stat" hidden role="status"></div>
       <p id="skip-note" class="skip-note" hidden role="status"></p>
+      <p id="big-note" class="skip-note" hidden role="status"></p>
+      <p id="zip-note" class="zip-note" hidden role="status"></p>
       <p id="share-stat" class="fine"></p>
+      <input type="file" id="sum-gal" accept="video/*" hidden>
       <button id="btn-saveall" class="btn btn-primary btn-lg">모두 저장 (zip 1개)</button>
       <button id="btn-share" class="btn btn-secondary btn-lg">카톡·드라이브로 공유</button>
+      <button id="btn-saveeach" class="btn btn-secondary btn-lg" hidden>장면별로 따로 저장</button>
     </div>
   </section>
 
@@ -352,14 +468,40 @@ dialog h3{font-size:var(--fs-20);margin-bottom:var(--sp-2);}
 
   <dialog id="lens-dlg" aria-labelledby="lens-title">
     <h3 id="lens-title">카메라 설정</h3>
+    <div id="mode-box-lens"></div>
+    <p class="fine">손떨림 보정은 기본 카메라 방식에서만 돼요. 앱 카메라에는 켜는 방법이 없어요.</p>
     <p class="fine">화면이 휴대폰 기본 카메라와 다르게 보이면 다른 카메라를 골라 보세요. 고른 값은 이 폰에 저장돼요.</p>
     <label class="field" for="lens-main"><span class="field-label">기본 렌즈 (1배)</span><select id="lens-main"></select></label>
     <label class="field" for="lens-wide"><span class="field-label">0.6배 렌즈 (넓게)</span><select id="lens-wide"></select></label>
-    <label class="field" for="opt-quality"><span class="field-label">화질</span><select id="opt-quality"><option value="high">고화질 (기본 · 1080p)</option><option value="max">최고화질 (4K · 파일이 아주 커요)</option><option value="normal">용량 작게 (1080p · 화질 낮음)</option></select></label>
+    <label class="field" for="opt-quality"><span class="field-label">화질</span><select id="opt-quality"><option value="auto">자동 (기기 최고 · 기본)</option><option value="high">고화질 (기본 · 1080p)</option><option value="max">최고화질 (4K · 파일이 아주 커요)</option><option value="normal">용량 작게 (1080p · 화질 낮음)</option></select></label>
     <p class="fine" id="lens-res"></p>
     <div class="dlg-btns">
       <button type="button" id="lens-auto" class="btn btn-secondary">자동 선택</button>
       <button type="button" id="lens-close" class="btn btn-primary">닫기</button>
+    </div>
+  </dialog>
+
+  <dialog id="mode-dlg" aria-labelledby="mode-title">
+    <h3 id="mode-title">카메라 설정</h3>
+    <div id="mode-box-dlg"></div>
+    <p class="fine">기본 카메라 방식은 손떨림 보정·밝기 보정·기기 최고 화질을 휴대폰 카메라가 알아서 처리해요. 따로 설정하지 않아도 돼요.</p>
+    <div class="dlg-btns">
+      <button type="button" id="mode-home" class="btn btn-secondary">처음 화면</button>
+      <button type="button" id="mode-close" class="btn btn-primary">닫기</button>
+    </div>
+  </dialog>
+
+  <dialog id="first-dlg" aria-labelledby="first-title">
+    <h3 id="first-title">찍기 전에 한 번만 읽어 주세요</h3>
+    <ol>
+      <li>카메라가 열리면 아래에서 <b>동영상</b>을 고르세요</li>
+      <li>휴대폰을 <b>세로</b>로, 두 손으로 잡으세요</li>
+      <li><b>천천히</b> 움직이세요</li>
+    </ol>
+    <p>손떨림 보정은 대부분의 휴대폰 기본 카메라에 이미 켜져 있어요. 따로 설정하지 않아도 돼요.</p>
+    <div class="dlg-btns">
+      <button type="button" id="first-ok" class="btn btn-primary">알겠어요</button>
+      <button type="button" id="first-skip" class="btn btn-secondary">건너뛰기 · 다시 보지 않기</button>
     </div>
   </dialog>
 
@@ -398,7 +540,7 @@ async function dbPut(rec){ try{ const d=await dbOpen(); return new Promise(r=>{c
 async function dbDel(i){ try{ const d=await dbOpen(); return new Promise(r=>{const t=d.transaction('clips','readwrite'); t.objectStore('clips').delete(i); t.oncomplete=()=>r(true);}); }catch(e){} }
 async function dbAll(){ try{ const d=await dbOpen(); return new Promise(r=>{const q=d.transaction('clips').objectStore('clips').getAll(); q.onsuccess=()=>r(q.result||[]); q.onerror=()=>r([]);}); }catch(e){return [];} }
 async function dbClear(){ try{ const d=await dbOpen(); return new Promise(r=>{const t=d.transaction('clips','readwrite'); t.objectStore('clips').clear(); t.oncomplete=()=>r(true);}); }catch(e){} }
-function extOf(type){ return /mp4/.test(type||'') ? 'mp4' : 'webm'; }
+function extOf(type){ const t = type||''; if (/mp4|m4v/.test(t)) return 'mp4'; if (/quicktime/.test(t)) return 'mov'; if (/3gpp2/.test(t)) return '3g2'; if (/3gpp/.test(t)) return '3gp'; if (/matroska/.test(t)) return 'mkv'; return 'webm'; }
 
 const $ = (id) => document.getElementById(id);
 
@@ -626,7 +768,7 @@ function releaseCamera(){
   if (typeof updDiag === "function") updDiag();
 }
 /* 예시 영상(PIP)도 화면이 숨겨지면 멈추고 원본 연결을 끊는다(오디오 포커스 후보 제거) */
-function pipStop(){ const v = $("pipv"); try{ v.pause(); v.removeAttribute("src"); v.load(); }catch(e){} }
+function pipStop(){ const v = $("pipv"); try{ v.pause(); v.removeAttribute("src"); v.load(); }catch(e){} nvidStop(); try{ $("n-prev").pause(); }catch(e){} }
 function pipLoad(){
   if (phase !== "shoot" || document.hidden) return;
   const st = STEPS[idx]; if (!st) return;
@@ -657,14 +799,27 @@ const fz = (v)=>(Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : v.
 const isRec = ()=>{ try{ return !!(recorder && recorder.state === "recording"); }catch(e){ return false; } };
 async function gum(vc){ return navigator.mediaDevices.getUserMedia({video: vc, audio: false}); }
 const QUALITY_KEY = "shootguide_quality";
-const QUALITY = {high:{w:1920, h:1080, vb:20000000, name:"고화질"}, max:{w:3840, h:2160, vb:45000000, name:"최고화질(4K)"}, normal:{w:1920, h:1080, vb:8000000, name:"용량 작게"}};
-function qKey(){ let k = "high"; try{ k = localStorage.getItem(QUALITY_KEY) || "high"; }catch(e){} return QUALITY[k] ? k : "high"; }
-function qNow(){ return QUALITY[qKey()]; }
+const QUALITY = {auto:{name:"자동(최고)"}, high:{w:1920, h:1080, vb:20000000, name:"고화질"}, max:{w:3840, h:2160, vb:45000000, name:"최고화질(4K)"}, normal:{w:1920, h:1080, vb:8000000, name:"용량 작게"}};
+const AUTO_HD = {w:1920, h:1080, vb:20000000, name:"자동(최고) 1080p", cap:""}, AUTO_4K = {w:3840, h:2160, vb:45000000, name:"자동(최고) 4K", cap:""};
+let autoQ = AUTO_HD;   // v3.14: 카메라가 낼 수 있는 최고 해상도를 읽어 4K 가능이면 4K(45Mbps), 아니면 1080p(20Mbps)
+function qKey(){ let k = "auto"; try{ k = localStorage.getItem(QUALITY_KEY) || "auto"; }catch(e){} return QUALITY[k] ? k : "auto"; }
+function qNow(){ const k = qKey(); return k === "auto" ? autoQ : QUALITY[k]; }
 async function openCam(sel){
-  const q = qNow();
+  const auto = qKey() === "auto";
+  let q = auto ? AUTO_HD : qNow();
   let st;
   try{ st = await gum(Object.assign({}, sel, {width:{ideal:q.w}, height:{ideal:q.h}, frameRate:{ideal:30}})); }
   catch(e){ st = await gum(Object.assign({}, sel, {width:{ideal:1920}, height:{ideal:1080}})); }
+  if (auto){
+    try{
+      const t = st.getVideoTracks()[0], c = t.getCapabilities ? t.getCapabilities() : null;
+      const mw = (c && c.width && c.width.max) || 0, mh = (c && c.height && c.height.max) || 0;
+      const is4k = Math.max(mw, mh) >= 3840 && Math.min(mw, mh) >= 2160;
+      q = Object.assign({}, is4k ? AUTO_4K : AUTO_HD, {cap: mw && mh ? mw + "×" + mh : ""});
+      autoQ = q;
+      if (is4k) await t.applyConstraints({width:{ideal:3840}, height:{ideal:2160}, frameRate:{ideal:30}});
+    }catch(e){ autoQ = AUTO_HD; q = AUTO_HD; }
+  }
   try{
     const t = st.getVideoTracks()[0], s = t.getSettings ? t.getSettings() : {};
     if (s.width && s.height && window.innerHeight > window.innerWidth && s.width > s.height) await t.applyConstraints({width:{ideal:q.h}, height:{ideal:q.w}});
@@ -774,7 +929,7 @@ function fillLensDlg(){
   rows.filter(r=>r.id !== lensMain && !IS_FRONT.test(r.label||"")).forEach(r=>b.appendChild(opt(r.id, lensName(r), r.id === lensWide)));
   b.disabled = mainMin < 0.99;
   $("opt-quality").value = qKey();
-  $("lens-res").textContent = "지금 화면: " + ((vtrack && vtrack.label) || "카메라") + " · " + camRes() + " · " + qNow().name + " " + Math.round(qNow().vb/1000000) + "Mbps" + (lensManual.main || lensManual.wide ? " · 직접 고름" : " · 자동 선택");
+  $("lens-res").textContent = "지금 화면: " + ((vtrack && vtrack.label) || "카메라") + " · " + camRes() + " · " + qNow().name + " " + Math.round(qNow().vb/1000000) + "Mbps" + (qKey() === "auto" && qNow().cap ? " (이 카메라 최대 " + qNow().cap + ")" : "") + (lensManual.main || lensManual.wide ? " · 직접 고름" : " · 자동 선택");
 }
 async function reopenMain(){
   lensBusy = true;
@@ -881,6 +1036,7 @@ function onHidden(){
   } else releaseCamera();
 }
 async function onVisible(){
+  if (phase === "native"){ nvidLoad(); return; }
   if (phase !== "shoot") return;
   try{ await acquireCamera(); }catch(e){ showPermError(e); }
   pipLoad();
@@ -900,7 +1056,7 @@ function camOff(){
   $("permission-screen").hidden = false;
   $("permission-screen").classList.remove("is-error");
   $("perm-msg").textContent = "카메라와 마이크를 껐어요. 찍어 둔 영상은 그대로 있어요. 다시 찍으려면 아래 버튼을 누르세요.";
-  $("btn-start-cam").textContent = "카메라 켜기"; $("btn-start-cam").focus();
+  updStartBtn(); $("btn-start-cam").focus();
 }
 $("btn-camoff").addEventListener("click", camOff);
 
@@ -942,8 +1098,8 @@ let _shopBound = false;
 async function startCamera(){
   try{
     await acquireCamera();
-    phase = "shoot"; $app.classList.add("shooting"); setViewportLock(true);
-    $("permission-screen").hidden = true; $("permission-screen").classList.remove("is-error");
+    phase = "shoot"; $app.classList.add("shooting"); setViewportLock(true); lsDel(CUR_KEY);
+    $("native-screen").hidden = true; $("permission-screen").hidden = true; $("permission-screen").classList.remove("is-error");
     ["top-bar","guide-panel","bottom-bar","pip-col","zoom-ui"].forEach(id=>$(id).hidden = false);
     const saved = localStorage.getItem("shootguide_shopname");
     if (saved) $("shopname").value = saved;
@@ -961,7 +1117,7 @@ async function startCamera(){
 }
 
 function showPermError(err){
-  const scr = $("permission-screen"); scr.hidden = false; scr.classList.add("is-error");
+  $("native-screen").hidden = true; const scr = $("permission-screen"); scr.hidden = false; scr.classList.add("is-error");
   const msg = $("perm-msg"), name = err && err.name;
   $("btn-start-cam").textContent = "다시 시도";
   if (name === "NotAllowedError"){
@@ -1059,8 +1215,10 @@ function onRecordingStop(){
   const s = STEPS[idx];
   const fname = fileNameFor(s, type);
   const at = Date.now();
-  clips[idx] = {blob, name: fname, skipped:false, sec, at};
-  dbPut({idx, blob, name:fname, skipped:false, sec, at, shop:shopName(), day:todayStr()});
+  let tw = 0, th = 0; try{ const ss = vtrack.getSettings(); tw = ss.width || 0; th = ss.height || 0; }catch(e){}
+  const extra = {how:"앱카메라", orig:"", size:blob.size, w:tw, h:th, metaOk:true};
+  clips[idx] = Object.assign({blob, name: fname, skipped:false, sec, at}, extra);
+  dbPut(Object.assign({idx, blob, name:fname, skipped:false, sec, at, shop:shopName(), day:todayStr()}, extra));
   localStorage.setItem("shootguide_idx", String(idx+1));
   if (relAfterStop || document.hidden){ relAfterStop = false; releaseCamera(); toast("다른 화면으로 나가서 촬영을 저장하고 카메라를 껐어요"); }
   else if (sec < (s.최소길이초||7)){
@@ -1068,7 +1226,7 @@ function onRecordingStop(){
   } else {
     toast(redoIdx !== null ? "저장했어요. 마지막 화면으로 돌아가요" : "저장했어요. 다음 장면이에요");
   }
-  setTimeout(()=>{ if (redoIdx !== null){ redoIdx = null; idx = STEPS.length; } else idx++; renderStep(); }, 450);
+  setTimeout(()=>{ if (redoIdx !== null){ redoIdx = null; idx = STEPS.length; } else idx++; goScene(); }, 450);
 }
 
 function skipStep(){
@@ -1077,7 +1235,7 @@ function skipStep(){
   localStorage.setItem("shootguide_idx", String(idx+1));
   toast("건너뛰었어요");
   if (redoIdx !== null){ redoIdx = null; idx = STEPS.length; } else idx++;
-  renderStep();
+  goScene();
 }
 
 function retakeStep(){
@@ -1090,6 +1248,7 @@ function showSummary(){
   $("guide-panel").hidden = true;
   $("bottom-bar").hidden = true;
   $("pip-col").hidden = true; $("zoom-ui").hidden = true;
+  $("native-screen").hidden = true; $("permission-screen").hidden = true; stopAuto(); prevStop(); lsDel(CUR_KEY); clearPending();
   pipStop();
   const firstShow = $("summary-screen").hidden;
   phase = "summary"; $app.classList.remove("shooting"); setViewportLock(false); setRecUI(false);
@@ -1104,9 +1263,9 @@ function showSummary(){
     if (c && !c.skipped) doneCount++;
     const row = document.createElement("li");
     row.className = "sum-row" + (c && c.skipped ? " skipped" : "");
-    const st = c ? (c.skipped ? "건너뜀" : `촬영함 · ${c.sec}초`) : "안 찍음";
+    const st = c ? (c.skipped ? "건너뜀" : (c.sec ? `촬영함 · ${c.sec}초` : "촬영함")) : "안 찍음";
     const stCls = c && !c.skipped ? "done" : "skip";
-    const fnm = (c && c.blob) ? fileNameFor(s, c.blob.type) : "";
+    const fnm = (c && c.blob) ? fileNameFor(s, c.blob.type) + " · " + (c.blob.size/1048576).toFixed(1) + "MB · " + (c.how || "앱카메라") : "";
     row.innerHTML = `<div class="n">${two(s.번호)}</div><div class="nm">${s.항목명}${s.필수?"":" (선택)"}${fnm?`<div class="fn">${fnm}</div>`:""}</div><div class="st ${stCls}">${stCls === "done" ? ICON_CHECK : ICON_DASH}${st}</div>`;
     if (c && c.blob){
       const b = document.createElement("button");
@@ -1127,14 +1286,16 @@ function showSummary(){
     li.innerHTML = `<div class="n">${two(o.st.번호)}</div><div class="nm">${o.st.항목명}${o.st.필수?"":" (선택)"}</div>`;
     const bt = document.createElement("button"); bt.className = "btn btn-primary go"; bt.textContent = "지금 촬영"; bt.dataset.i = o.i;
     bt.setAttribute("aria-label", `${o.st.항목명} 지금 촬영`); bt.addEventListener("click", ()=>redoStep(o.i));
-    li.appendChild(bt); sl.appendChild(li);
+    const gb = document.createElement("button"); gb.className = "btn btn-secondary go"; gb.textContent = "갤러리에서 넣기"; gb.dataset.i = o.i;
+    gb.setAttribute("aria-label", `${o.st.항목명} 갤러리에서 넣기`); gb.addEventListener("click", ()=>{ galTarget = o.i; $("sum-gal").click(); });
+    li.appendChild(bt); li.appendChild(gb); sl.appendChild(li);
   });
   const sn = $("skip-note"); sn.hidden = skipped.length === 0; sn.textContent = `건너뛴 장면 ${skipped.length}개가 남아 있어요`;
   $("ver").textContent = "식당 촬영 가이드 " + APP_VER;
   prepShare();
 }
 
-const APP_VER = "v3.13";
+const APP_VER = "v3.14";
 
 /* ---- zip 만들기: 무압축(STORE), 외부 라이브러리·인터넷 없이 동작 ---- */
 const CRC_T = (()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = (c&1) ? (0xEDB88320^(c>>>1)) : (c>>>1); t[n]=c>>>0; } return t; })();
@@ -1169,7 +1330,7 @@ function dayOfClips(){ const d = Object.values(clips).filter(c=>c&&c.at).map(c=>
 function clipEntries(){
   const day = dayOfClips(), shop = shopName();
   return Object.keys(clips).map(Number).sort((a,b)=>a-b).filter(i=>clips[i] && clips[i].blob && STEPS[i])
-    .map(i=>({i, blob:clips[i].blob, sec:clips[i].sec, at:clips[i].at||0, name:fileNameFor(STEPS[i], clips[i].blob.type, shop, day)}));
+    .map(i=>({i, blob:clips[i].blob, sec:clips[i].sec, at:clips[i].at||0, how:clips[i].how, orig:clips[i].orig, w:clips[i].w, h:clips[i].h, name:fileNameFor(STEPS[i], clips[i].blob.type, shop, day)}));
 }
 function fmtHM(ms){ if (!ms) return ""; const x = new Date(ms), p=n=>String(n).padStart(2,"0"); return `${p(x.getHours())}:${p(x.getMinutes())}`; }
 function stepDesc(st){ return `${st.한줄} / ${st.불릿.join("; ")}`; }
@@ -1178,11 +1339,11 @@ function buildList(es, shop, day){
   const rows = STEPS.map((st,i)=>{
     const e = byI[i], c = clips[i];
     const status = e ? "촬영됨" : (c && c.skipped ? "건너뜀" : "미촬영");
-    return {번호:two(st.번호), 장면:sceneOf(st), 설명:stepDesc(st), 파일명:e?e.name:"", 길이초:e?e.sec:0, 촬영시각:e?fmtHM(e.at):"", 상태:status};
+    return {번호:two(st.번호), 장면:sceneOf(st), 설명:stepDesc(st), 파일명:e?e.name:"", 길이초:e?e.sec:0, 촬영시각:e?fmtHM(e.at):"", 상태:status, 촬영방식:e?(e.how||"앱카메라"):"", 원본파일명:e?(e.orig||""):"", 크기바이트:e?e.blob.size:0, 크기MB:e?Math.round(e.blob.size/104857.6)/10:0, 해상도:(e&&e.w&&e.h)?e.w+"x"+e.h:""};
   });
   const ymd = `${day.slice(0,4)}-${day.slice(4,6)}-${day.slice(6,8)}`;
   const head = [`가게명: ${shop}`, `촬영일: ${ymd}`, `총 개수: ${es.length}개 (전체 ${STEPS.length}단계)`, `파일명 규칙: 번호_장면이름_가게명_날짜 — 번호는 단계 고정, 건너뛴 번호는 비어 있음`, ""];
-  const lines = rows.map(r=>`${r.번호} | ${r.장면} | ${r.설명} | ${r.상태==="촬영됨" ? r.길이초+"초 | "+r.촬영시각 : r.상태} | ${r.파일명||"-"}`);
+  const lines = rows.map(r=>`${r.번호} | ${r.장면} | ${r.설명} | ${r.상태==="촬영됨" ? r.길이초+"초 | "+r.촬영시각 : r.상태} | ${r.파일명||"-"}${r.촬영방식 ? " | " + r.촬영방식 + " | " + r.크기MB + "MB" : ""}`);
   const txt = "\uFEFF" + head.concat(lines).join("\r\n") + "\r\n";
   const json = JSON.stringify({가게명:shop, 촬영일:ymd, 총개수:es.length, 단계수:STEPS.length, 클립:rows}, null, 2);
   return {txt, json};
@@ -1219,6 +1380,9 @@ function showStat(html, err){ const e=$("save-stat"); e.hidden=false; e.classNam
 async function saveAll(){
   const es = clipEntries();
   if (!es.length){ toast("저장할 클립이 없습니다"); return; }
+  const tot = es.reduce((a,c)=>a + c.blob.size, 0);
+  if (tot > ZIP_WARN && !(await askConfirm({title:"영상이 아주 커요", body:`영상이 모두 ${(tot/1048576).toFixed(0)}MB예요. zip 하나로 만들면 폰이 느려지거나 실패할 수 있어요. 「장면별로 따로 저장」을 권해요.`, ok:"그래도 zip 만들기"}))) return;
+  showStat("zip 파일을 만드는 중이에요… 잠시만 기다려 주세요");
   try{
     const z = await getZip();
     triggerDownload(z.blob, z.name);
@@ -1250,26 +1414,47 @@ function shareLabel(){
   const n = _share.batches.length, btn = $("btn-share");
   btn.textContent = n > 1 ? `카톡·드라이브로 공유 (${_share.idx + 1}/${n}묶음)` : "카톡·드라이브로 공유";
 }
+const ZIP_WARN = 400 * 1048576;
+let _eachI = 0;
+function saveEach(){
+  const es = clipEntries(); if (!es.length) return;
+  const shop = shopName(), day = dayOfClips(), L = buildList(es, shop, day);
+  const items = es.map(e=>({name:e.name, blob:e.blob})).concat([{name:"00_촬영목록.json", blob:new Blob([L.json], {type:"application/json"})}]);
+  if (_eachI >= items.length) _eachI = 0;
+  const it = items[_eachI]; triggerDownload(it.blob, it.name); _eachI++;
+  showStat(`✅ ${it.name} 저장 (${_eachI}/${items.length}). ` + (_eachI < items.length ? "「장면별로 따로 저장」을 한 번 더 눌러 다음 파일을 저장하세요." : "모두 저장했어요. (마지막 파일은 촬영목록이에요)"));
+  $("btn-saveeach").textContent = _eachI < items.length ? `장면별로 따로 저장 (다음: ${_eachI + 1}/${items.length})` : "장면별로 따로 저장 (처음부터 다시)";
+}
 async function prepShare(){
-  const es = clipEntries(), st = $("share-stat"), btn = $("btn-share");
+  const es = clipEntries(), st = $("share-stat"), btn = $("btn-share"), bn = $("big-note"), zn = $("zip-note"), se = $("btn-saveeach");
   _share = {mode:"none", batches:[], idx:0};
+  bn.hidden = true; zn.hidden = true; se.hidden = true;
   if (!es.length){ btn.hidden = true; st.textContent = ""; return; }
+  const total = es.reduce((a,c)=>a + c.blob.size, 0), mb = (total/1048576).toFixed(0);
+  if (total > ZIP_WARN){
+    zn.hidden = false; zn.textContent = `영상이 모두 ${mb}MB예요. zip 하나로 만들면 폰이 느려지거나 실패할 수 있어요. 아래 「장면별로 따로 저장」이 안전해요.`;
+    se.hidden = false; se.textContent = "장면별로 따로 저장";
+  }
   if (!(navigator.share && navigator.canShare)){
     btn.hidden = true;
     st.textContent = "이 브라우저는 공유 기능을 지원하지 않습니다. " + SHARE_TIP; return;
   }
   const vf = es.map(c=>new File([c.blob], c.name, {type:c.blob.type||"video/mp4"}));
-  const total = vf.reduce((a,f)=>a + f.size, 0), mb = (total/1048576).toFixed(0);
-  const tooBig = vf.filter(f=>f.size > SHARE_MAX).length;
-  const batches = shareBatches(vf);
-  if (!tooBig && canShareFiles(batches[0])){
+  const big = vf.filter(f=>f.size > SHARE_MAX), small = vf.filter(f=>f.size <= SHARE_MAX);
+  if (big.length){
+    bn.hidden = false;
+    bn.textContent = "파일이 커서 공유가 안 되는 장면: " + big.map(f=>`${f.name.split("_")[0]}번(${(f.size/1048576).toFixed(0)}MB)`).join(", ") + " → 「모두 저장 (zip 1개)」로 받아 드라이브에 올려 주세요.";
+  }
+  const batches = shareBatches(small), smb = (small.reduce((a,f)=>a + f.size, 0)/1048576).toFixed(0);
+  if (small.length && canShareFiles(batches[0])){
     _share = {mode:"videos", batches, idx:0}; btn.hidden = false; shareLabel();
-    st.textContent = batches.length === 1
-      ? `영상 ${vf.length}개(${mb}MB)를 한 번에 공유할 수 있어요. 공유창에서 카카오톡·드라이브를 고르세요.`
-      : `영상이 커서(${mb}MB) ${batches.length}묶음으로 나눠 공유해요. 공유 버튼을 ${batches.length}번 누르세요. 드라이브에는 「모두 저장」 뒤 드라이브 앱에서 zip 을 올리는 쪽이 한 번에 끝나요.`;
+    st.textContent = (batches.length === 1
+      ? `영상 ${small.length}개(${smb}MB)를 한 번에 공유할 수 있어요. 공유창에서 카카오톡·드라이브를 고르세요.`
+      : `영상이 커서(${smb}MB) ${batches.length}묶음으로 나눠 공유해요. 공유 버튼을 ${batches.length}번 누르세요.`)
+      + (big.length ? ` 큰 파일 ${big.length}개는 빼고 나머지만 공유돼요.` : "");
   } else {
     btn.hidden = true;
-    st.textContent = (tooBig ? "영상 한 개가 너무 커서 공유창으로는 보낼 수 없어요. " : "이 브라우저는 파일 공유를 막고 있어요. ") + SHARE_TIP;
+    st.textContent = (big.length && !small.length ? "영상이 모두 커서 공유창으로는 보낼 수 없어요. " : "이 브라우저는 파일 공유를 막고 있어요. ") + SHARE_TIP;
   }
 }
 async function shareAll(){
@@ -1290,55 +1475,61 @@ async function shareAll(){
 }
 
 async function redoStep(i){
-  redoIdx = i; idx = i;
+  redoIdx = i; idx = i; sceneMode = null;
   $("summary-screen").hidden = true;
-  ["top-bar","guide-panel","bottom-bar","pip-col","zoom-ui"].forEach(id=>$(id).hidden = false);
   $("save-stat").hidden = true;
-  try{ await acquireCamera(); phase = "shoot"; $app.classList.add("shooting"); setViewportLock(true); }
-  catch(e){ phase = "start"; $("permission-screen").hidden = false; showPermError(e); return; }
-  renderStep();
+  await enterScene();
 }
 
 async function restart(){
   const n = clipEntries().length;
   if (!(await askConfirm({title:"처음부터 다시 할까요?", body:`찍어 둔 영상 ${n}개가 이 폰에서 모두 지워져요. 지우기 전에 「모두 저장」을 눌렀는지 확인하세요.`, ok:"모두 지우고 다시 시작", danger:true}))) return;
-  idx = 0; redoIdx = null; clips = {}; _zipCache = null; _stamp = null;
-  await dbClear(); localStorage.removeItem("shootguide_idx");
+  idx = 0; redoIdx = null; backFrom = null; sceneMode = null; clips = {}; _zipCache = null; _stamp = null;
+  await dbClear(); localStorage.removeItem("shootguide_idx"); lsDel(CUR_KEY); clearPending();
   $("summary-screen").hidden = true;
-  $("top-bar").hidden = false;
-  $("guide-panel").hidden = false;
-  $("bottom-bar").hidden = false;
-  $("pip-col").hidden = false; $("zoom-ui").hidden = false;
   $("save-stat").hidden = true;
-  try{ await acquireCamera(); phase = "shoot"; $app.classList.add("shooting"); setViewportLock(true); }catch(e){ phase = "start"; $("permission-screen").hidden = false; showPermError(e); return; }
-  renderStep();
+  await enterScene();
 }
 
+const LOST_MSG = "방금 찍은 영상이 안 넘어왔어요. 갤러리에 저장돼 있으니 아래 「방금 찍은 영상 넣기」를 눌러 골라 주세요.";
 async function restoreProgress(){
   const recs = await dbAll();
+  if (recs.length){
+    recs.forEach(r=>{ clips[r.idx] = r; });
+    if (recs[0].shop && !localStorage.getItem("shootguide_shopname")) localStorage.setItem("shootguide_shopname", recs[0].shop);
+    loadShop();
+    const last = Math.max(...recs.map(r=>r.idx)) + 1;
+    idx = Math.min(last, STEPS.length);
+  }
+  // 기본 카메라로 넘어갔다가 탭이 내려가 페이지가 새로 뜬 경우: 그 장면 안내 화면으로 자동 복귀
+  let cur = null, pend = null;
+  try{ cur = JSON.parse(lsGet(CUR_KEY) || "null"); pend = JSON.parse(lsGet(PEND_KEY) || "null"); }catch(e){}
+  const fresh = (o, h)=>o && typeof o.idx === "number" && o.idx >= 0 && o.idx < STEPS.length && (Date.now() - o.t) < h * 3600000;
+  const p = fresh(pend, 6) ? pend : null, c = fresh(cur, 12) ? cur : null;
+  if (p || (c && gMode() === "native")){
+    idx = (p || c).idx; sceneMode = null; clearPending();
+    showNative(p ? LOST_MSG : null, {lost: !!p, noCard: !!p});
+    return;
+  }
   if (!recs.length) return;
-  recs.forEach(r=>{ clips[r.idx] = r; });
-  if (recs[0].shop && !localStorage.getItem("shootguide_shopname")) localStorage.setItem("shootguide_shopname", recs[0].shop);
-  loadShop();
-  const last = Math.max(...recs.map(r=>r.idx)) + 1;
-  idx = Math.min(last, STEPS.length);
   const box = $("resume-box");
   box.hidden = false;
-  box.textContent = `찍어 둔 영상 ${recs.filter(r=>!r.skipped).length}개가 이 폰에 있어요. 카메라를 켜면 ${Math.min(idx+1,STEPS.length)}번 장면부터 이어서 찍어요.`;
+  box.textContent = `찍어 둔 영상 ${recs.filter(r=>!r.skipped).length}개가 이 폰에 있어요. 아래 버튼을 누르면 ${Math.min(idx+1,STEPS.length)}번 장면부터 이어서 찍어요.`;
 }
 
-$("btn-start-cam").addEventListener("click", startCamera);
+$("btn-start-cam").addEventListener("click", ()=>{ sceneMode = null; enterScene(); });
 $("btn-rec").addEventListener("click", ()=>{
   if (!recorder || recorder.state === "inactive"){
     if (window._recStarting) return; window._recStarting = true;
     startRecording().finally(()=>{ window._recStarting = false; });
   } else stopRecording();
 });
-$("btn-skip").addEventListener("click", async ()=>{
+async function doSkip(){
   const s = STEPS[idx];
   if (s.필수 && !(await askConfirm({title:`「${s.항목명}」을 건너뛸까요?`, body:"꼭 필요한 장면이에요. 건너뛰면 편집할 때 이 장면이 비어요.", ok:"건너뛰기"}))) return;
   skipStep();
-});
+}
+$("btn-skip").addEventListener("click", doSkip);
 $("btn-retake").addEventListener("click", retakeStep);
 $("btn-saveall").addEventListener("click", saveAll);
 $("btn-share").addEventListener("click", shareAll);
@@ -1392,6 +1583,231 @@ function loadShop(){ const v = localStorage.getItem("shootguide_shopname") || ""
 $("shopname").addEventListener("input", ()=>{ $("shopname2").value = $("shopname").value; localStorage.setItem("shootguide_shopname", $("shopname").value); });
 $("shopname2").addEventListener("input", ()=>{ $("shopname").value = $("shopname2").value; localStorage.setItem("shootguide_shopname", $("shopname").value); if (!$("summary-screen").hidden) showSummary(); });
 loadShop();
+
+/* ===== v3.14 기본 카메라 방식 =====
+ * 장면 안내(예시 영상·팁) → 「기본 카메라로 찍기」(input capture) → 돌아오면 자동 저장 → 2초 뒤 자동으로 다음 장면.
+ * 원본 파일을 그대로 저장한다(재인코딩·압축 없음). 사진·너무 짧음·가로 영상이면 자동으로 넘어가지 않는다. */
+const MODE_KEY = "shootguide_mode", PEND_KEY = "shootguide_pending", CUR_KEY = "shootguide_cur", FIRST_KEY = "shootguide_firstcard";
+let sceneMode = null, galTarget = null, nUrl = null, nTimer = 0, backFrom = null;
+const HOW_NATIVE = ["장면 안내를 보고 예시 영상을 따라 해요", "「찍기」를 누르면 카메라가 열려요. 동영상으로 찍고 ✓를 눌러요", "자동으로 다음 장면으로 넘어가요. 다 찍으면 파일 하나로 저장해요"];
+const HOW_APP = ["장면마다 예시 영상을 보고 그대로 찍어요", "못 찍는 장면은 건너뛰고, 마지막에 다시 찍을 수 있어요", "마지막 「특별한 점」에는 줄 서는 모습처럼 이 가게만의 자랑거리를 찍어요", "다 찍으면 파일 하나(zip)로 저장해 보내요"];
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+function gMode(){ return lsGet(MODE_KEY) === "app" ? "app" : "native"; }
+function modeFor(){ return sceneMode || gMode(); }
+function setPending(){ lsSet(PEND_KEY, JSON.stringify({idx, t:Date.now()})); }
+function clearPending(){ lsDel(PEND_KEY); }
+function openDlg(d){ if (d.showModal) d.showModal(); else d.setAttribute("open", ""); }
+function closeDlg(d){ if (d.close) d.close(); else d.removeAttribute("open"); }
+
+function mountModeBox(el, name){
+  el.innerHTML = '<fieldset class="modebox"><legend>촬영 방식</legend>' + [
+    ["native", "기본 카메라로 찍기 (고화질 · 추천)", "휴대폰 카메라 앱으로 찍어요. 앱은 순서와 예시를 알려 줘요"],
+    ["app", "앱 카메라로 찍기", "앱 화면에서 예시를 보며 바로 찍어요. 화질은 기본 카메라보다 낮아요"]
+  ].map(([v, t, d])=>`<label class="mopt"><input type="radio" name="${name}" value="${v}"><span class="rd" aria-hidden="true"></span><span><b>${t}</b><small>${d}</small></span></label>`).join("") + '</fieldset>';
+  el.querySelectorAll("input").forEach(i=>i.addEventListener("change", ()=>setGMode(i.value)));
+}
+function updStartBtn(){
+  const nat = gMode() === "native";
+  $("how-list").innerHTML = (nat ? HOW_NATIVE : HOW_APP).map(t=>`<li>${t}</li>`).join("");
+  $("fine-audio").hidden = nat;
+  if (!$("permission-screen").classList.contains("is-error")) $("btn-start-cam").textContent = nat ? "시작하기" : "카메라 켜기";
+}
+function syncModeUI(){ document.querySelectorAll(".modebox input").forEach(i=>{ i.checked = (i.value === gMode()); }); updStartBtn(); }
+function setGMode(v){
+  if (phase === "shoot" && isRec()){ toast("녹화 중에는 바꿀 수 없어요"); syncModeUI(); return; }
+  lsSet(MODE_KEY, v); sceneMode = null; syncModeUI();
+  if (phase === "native" && v === "app"){ closeDlg($("mode-dlg")); enterScene(); }
+  else if (phase === "shoot" && v === "native"){ closeDlg($("lens-dlg")); enterScene(); }
+}
+
+/* 장면 화면 진입: 방식(이 장면만 바꾼 값 > 설정)에 따라 */
+function enterScene(){
+  if (idx >= STEPS.length){ return showSummary(); }
+  if (modeFor() === "native"){ showNative(); return; }
+  nvidStop(); prevStop(); stopAuto(); $("native-screen").hidden = true;
+  return startCamera();
+}
+function goScene(){ sceneMode = null; if (phase === "native" || modeFor() === "native") enterScene(); else renderStep(); }
+
+function exampleSrc(st){ return (window.__VIDEOS && window.__VIDEOS[st.번호]) || st.예시영상 || ("videos/step_" + two(st.번호) + ".mp4"); }
+function nvidLoad(){
+  if (phase !== "native" || document.hidden || $("n-guide").hidden) return;
+  const st = STEPS[idx]; if (!st) return;
+  const v = $("n-vid"); v.muted = true; v.defaultMuted = true; v.setAttribute("disableRemotePlayback", "");
+  v.poster = st.예시썸네일; v.src = exampleSrc(st); v.loop = true;
+  const pp = v.play(); if (pp && pp.catch) pp.catch(()=>{});
+}
+function nvidStop(){ const v = $("n-vid"); try{ v.pause(); v.removeAttribute("src"); v.load(); }catch(e){} }
+function prevStop(){ const p = $("n-prev"); try{ p.pause(); p.removeAttribute("src"); p.load(); }catch(e){} if (nUrl){ URL.revokeObjectURL(nUrl); nUrl = null; } }
+function stopAuto(){ clearTimeout(nTimer); nTimer = 0; $("n-auto").hidden = true; }
+
+function showNative(msg, o){
+  o = o || {};
+  phase = "native"; releaseCamera(); pipStop(); stopAuto();
+  $app.classList.remove("shooting"); setViewportLock(false); setRecUI(false);
+  ["top-bar","guide-panel","bottom-bar","pip-col","zoom-ui"].forEach(id=>$(id).hidden = true);
+  $("permission-screen").hidden = true; $("summary-screen").hidden = true;
+  $("native-screen").hidden = false;
+  lsSet(CUR_KEY, JSON.stringify({idx, t:Date.now()}));
+  renderNative(msg, o);
+  if (!o.noCard && lsGet(FIRST_KEY) !== "1") openDlg($("first-dlg"));
+}
+function setMsg(text, cls){ const m = $("n-msg"); m.hidden = !text; m.textContent = text || ""; m.className = cls || "nat-warn"; }
+function renderNative(msg, o){
+  o = o || {};
+  const s = STEPS[idx];
+  $("n-count").textContent = `${idx+1}/${STEPS.length}`;
+  $("n-name").textContent = s.항목명;
+  const b = $("n-badge"); b.textContent = s.필수 ? "필수" : "선택"; b.className = "badge " + (s.필수 ? "req" : "opt");
+  const pr = $("n-progress");
+  if (pr.children.length !== STEPS.length) pr.innerHTML = STEPS.map(()=>"<i></i>").join("");
+  let done = 0;
+  [...pr.children].forEach((el, i)=>{ const c = clips[i]; if (c && !c.skipped) done++; el.className = i === idx ? "cur" : (c && !c.skipped ? "done" : (c && c.skipped ? "skip" : "")); });
+  pr.setAttribute("aria-valuenow", String(idx + 1)); pr.setAttribute("aria-valuetext", `${STEPS.length}장면 중 ${idx+1}번째, 촬영 완료 ${done}개`);
+  $("n-back").hidden = !(idx > 0 && redoIdx === null);
+  $("n-tip").textContent = s.한줄;
+  $("n-bullets").innerHTML = s.불릿.map(x=>`<li>${x}</li>`).join("");
+  $("n-avoid").innerHTML = `<b>이건 피하세요</b> — ${s.피하세요}`;
+  const n = s.최소길이초 || 7;
+  $("n-hint").innerHTML = `카메라가 열리면 <b>동영상</b>으로 ${n}초쯤 찍고 ✓(확인)을 누르세요. 세로로 찍어요.`;
+  $("n-skip").hidden = !s.필수; $("n-skip-big").hidden = !!s.필수;
+  setMsg(msg, o.msgCls);
+  const lost = !!o.lost;
+  $("n-lost-l").hidden = !lost; $("n-gal-l").hidden = lost;
+  $("n-cam-l").className = "btn btn-lg filebtn " + (lost ? "btn-secondary" : "btn-primary");
+  const c = clips[idx];
+  if (c && c.blob && !c.skipped && !o.forceGuide) showReview(c, !!o.auto); else showGuide();
+}
+function showGuide(){
+  stopAuto(); prevStop();
+  $("n-guide").hidden = false; $("n-review").hidden = true; $("n-foot-guide").hidden = false; $("n-foot-review").hidden = true;
+  nvidLoad();
+}
+function clipWarns(c, s){
+  const w = [], n = s.최소길이초 || 7;
+  if (c.how !== "앱카메라" && c.w && c.h && c.w > c.h) w.push({bad:true, t:"가로로 찍었어요. 세로로 다시 찍으면 더 좋아요."});
+  if (c.sec > 0 && c.sec < n) w.push({bad:true, t:`${c.sec}초예요. ${n}초 이상 찍으면 더 좋아요.`});
+  if (c.metaOk === false) w.push({bad:false, t:"영상 정보를 읽지 못했어요(파일은 저장됐어요). 미리보기가 안 나와도 괜찮아요."});
+  if (c.blob.size > SHARE_MAX) w.push({bad:false, t:"파일이 커서 카톡 공유창으로는 안 가요. 마지막 화면에서 「모두 저장」을 쓰세요."});
+  return w;
+}
+function showReview(c, auto){
+  const s = STEPS[idx], w = clipWarns(c, s), problem = w.some(x=>x.bad);
+  nvidStop(); prevStop();
+  $("n-guide").hidden = true; $("n-review").hidden = false; $("n-foot-guide").hidden = true; $("n-foot-review").hidden = false;
+  $("n-rtitle").textContent = problem ? "확인이 필요해요" : `✓ ${idx+1}번 ${s.항목명} 저장됐어요`;
+  $("n-info").textContent = [c.sec ? c.sec + "초" : "길이 모름", (c.blob.size/1048576).toFixed(1) + "MB", c.how || "앱카메라"].join(" · ");
+  $("n-warns").innerHTML = w.map(x=>`<p class="${x.bad ? "nat-warn" : "nat-info"}" role="status">${x.t}</p>`).join("");
+  nUrl = URL.createObjectURL(c.blob); $("n-prev").src = nUrl + "#t=0.1";
+  const last = redoIdx !== null || backFrom !== null || idx + 1 >= STEPS.length;
+  $("n-next").textContent = problem ? "그대로 쓰고 다음" : (redoIdx !== null || idx + 1 >= STEPS.length ? "마지막 화면으로" : (backFrom !== null ? "원래 장면으로" : "다음 장면"));
+  $("n-next").className = "btn btn-lg " + (problem ? "btn-secondary" : "btn-primary");
+  $("n-re-l").className = "btn btn-lg filebtn " + (problem ? "btn-primary" : "btn-secondary");
+  stopAuto();
+  if (auto && !problem){ $("n-auto").hidden = false; nTimer = setTimeout(nNext, 2000); }
+}
+function nNext(){
+  stopAuto(); prevStop();
+  if (backFrom !== null){ idx = backFrom; backFrom = null; }
+  else if (redoIdx !== null){ redoIdx = null; idx = STEPS.length; }
+  else idx++;
+  sceneMode = null; enterScene();
+}
+
+/* 받은 파일 검사·저장(원본 그대로) */
+const VEXT = {mp4:"video/mp4", m4v:"video/mp4", mov:"video/quicktime", "3gp":"video/3gpp", "3g2":"video/3gpp2", webm:"video/webm", mkv:"video/x-matroska"};
+function fileKind(f){
+  const t = (f.type || "").toLowerCase(), m = /\.([a-z0-9]+)$/i.exec(f.name || ""), ext = m ? m[1].toLowerCase() : "";
+  if (t.indexOf("image/") === 0 || /^(jpe?g|png|heic|heif|webp|gif)$/.test(ext)) return {ok:false, why:"photo"};
+  if (t.indexOf("video/") === 0) return {ok:true, mime:(t === "video/x-m4v" ? "video/mp4" : t)};
+  if (VEXT[ext]) return {ok:true, mime:VEXT[ext]};
+  return {ok:false, why:"other"};
+}
+function probeVideo(blob){
+  return new Promise(res=>{
+    const v = document.createElement("video"); v.preload = "metadata"; v.muted = true;
+    const u = URL.createObjectURL(blob); let done = false;
+    const fin = (o)=>{ if (done) return; done = true; clearTimeout(tm); try{ v.removeAttribute("src"); v.load(); }catch(e){} URL.revokeObjectURL(u); res(o); };
+    const tm = setTimeout(()=>fin({ok:false}), 6000);
+    v.onloadedmetadata = ()=>fin({ok:true, dur:v.duration, w:v.videoWidth, h:v.videoHeight});
+    v.onerror = ()=>fin({ok:false});
+    v.src = u;
+  });
+}
+async function ingestFile(f, how, i){
+  const k = fileKind(f);
+  if (!k.ok) return {ok:false, why:k.why};
+  const blob = new Blob([f], {type:k.mime});
+  const meta = await probeVideo(blob);
+  const sec = meta.ok && isFinite(meta.dur) ? Math.round(meta.dur) : 0;
+  const at = (how === "갤러리" && f.lastModified) ? f.lastModified : Date.now();
+  const rec = {blob, name:fileNameFor(STEPS[i], k.mime), skipped:false, sec, at, how, orig:f.name || "", size:blob.size, w:meta.ok ? meta.w : 0, h:meta.ok ? meta.h : 0, metaOk:meta.ok};
+  clips[i] = rec; _zipCache = null;
+  const ok = await dbPut(Object.assign({idx:i, shop:shopName(), day:todayStr()}, rec));
+  if (!ok) toast("이 폰에 임시 저장을 못 했어요. 이어 찍기가 안 될 수 있어요. 마지막에 꼭 「모두 저장」을 눌러 주세요", 4500);
+  return {ok:true, rec};
+}
+async function onNativeInput(inp){
+  const f = inp.files && inp.files[0], how = (inp.id === "n-gal" || inp.id === "n-lost") ? "갤러리" : "기본카메라";
+  inp.value = ""; clearPending();
+  if (!f) return;
+  stopAuto(); toast("영상을 받는 중이에요…", 8000);
+  const r = await ingestFile(f, how, idx);
+  $("toast").classList.remove("show");
+  if (!r.ok){
+    renderNative(r.why === "photo" ? "사진이 아니라 동영상으로 찍어 주세요. 카메라가 열리면 아래에서 「동영상」을 고르고 다시 찍어요." : "동영상 파일이 아니에요. 동영상으로 다시 골라 주세요.", {});
+    return;
+  }
+  renderNative(null, {auto:true});
+}
+(function nativeUI(){
+  ["n-cam", "n-re", "n-gal", "n-lost"].forEach(id=>{
+    const inp = $(id);
+    inp.addEventListener("change", ()=>onNativeInput(inp));
+    if (id === "n-cam" || id === "n-re"){
+      inp.addEventListener("click", ()=>{ stopAuto(); setPending(); });
+      inp.addEventListener("cancel", clearPending);
+    }
+  });
+  $("n-next").addEventListener("click", nNext);
+  $("n-skip").addEventListener("click", doSkip);
+  $("n-skip-big").addEventListener("click", doSkip);
+  $("n-appcam").addEventListener("click", ()=>{ stopAuto(); sceneMode = "app"; enterScene(); });
+  $("btn-scene-native").addEventListener("click", ()=>{ if (isRec()) return; sceneMode = "native"; enterScene(); });
+  $("n-back").addEventListener("click", ()=>{
+    stopAuto(); if (backFrom === null) backFrom = idx; idx = Math.max(0, idx - 1);
+    const had = clips[idx] && clips[idx].blob && !clips[idx].skipped;
+    showNative(had ? "이 장면은 이미 찍은 영상이 있어요. 다시 찍으면 새 영상으로 바뀌어요." : null, {forceGuide:true, noCard:true, msgCls:"nat-info"});
+  });
+  $("n-settings").addEventListener("click", ()=>{ stopAuto(); syncModeUI(); $("mode-home").hidden = false; openDlg($("mode-dlg")); });
+  $("btn-start-set").addEventListener("click", ()=>{ syncModeUI(); $("mode-home").hidden = true; openDlg($("mode-dlg")); });
+  $("mode-close").addEventListener("click", ()=>closeDlg($("mode-dlg")));
+  $("mode-home").addEventListener("click", ()=>{
+    closeDlg($("mode-dlg")); stopAuto(); prevStop(); pipStop(); lsDel(CUR_KEY); clearPending();
+    $("native-screen").hidden = true; phase = "start";
+    $("permission-screen").hidden = false; $("permission-screen").classList.remove("is-error");
+    $("perm-msg").textContent = "처음 화면이에요. 찍어 둔 영상은 그대로 있어요."; updStartBtn();
+  });
+  const fd = $("first-dlg"), seen = ()=>lsSet(FIRST_KEY, "1");
+  fd.addEventListener("close", seen);
+  $("first-ok").addEventListener("click", ()=>closeDlg(fd));
+  $("first-skip").addEventListener("click", ()=>closeDlg(fd));
+  $("n-card-again").addEventListener("click", ()=>openDlg(fd));
+  $("sum-gal").addEventListener("change", async (e)=>{
+    const f = e.target.files && e.target.files[0]; e.target.value = "";
+    if (!f || galTarget === null) return;
+    const i = galTarget; galTarget = null;
+    toast("영상을 받는 중이에요…", 8000);
+    const r = await ingestFile(f, "갤러리", i);
+    if (!r.ok){ toast(r.why === "photo" ? "사진이 아니라 동영상을 골라 주세요" : "동영상 파일이 아니에요", 3500); return; }
+    toast("넣었어요"); showSummary();
+  });
+  $("btn-saveeach").addEventListener("click", saveEach);
+  mountModeBox($("mode-box-lens"), "m_lens"); mountModeBox($("mode-box-dlg"), "m_dlg");
+  syncModeUI();
+})();
 
 loadSteps();
 $("ver0").textContent = "식당 촬영 가이드 " + APP_VER;
