@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1fae8a">
 <meta name="robots" content="noindex, nofollow">
-<meta name="app-version" content="v3.8">
+<meta name="app-version" content="v3.9">
 <meta name="description" content="식당 촬영 가이드 - 단계별 예시를 보며 그대로 찍고 저장하는 앱">
 <title>식당 촬영 가이드</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -253,7 +253,7 @@ dialog h3{font-size:var(--fs-20);margin-bottom:var(--sp-2);}
       <p class="fine">소리도 함께 녹음해요(처음 찍을 때 마이크 허용을 눌러 주세요). 필요 없으면 촬영 화면 위쪽 「소리」를 끄세요.</p>
       <div class="foot">
         <div class="ver">예시 영상 출처: 유튜브 「먹대디」</div>
-        <div class="ver" id="ver0">식당 촬영 가이드 v3.8</div>
+        <div class="ver" id="ver0">식당 촬영 가이드 v3.9</div>
         <div class="ver diag" id="diag0" title="길게 누르면 상세"></div>
       </div>
     </div>
@@ -328,14 +328,14 @@ dialog h3{font-size:var(--fs-20);margin-bottom:var(--sp-2);}
         <ul class="sum-list" id="skip-list"></ul>
       </section>
       <ul class="sum-list" id="sum-list"></ul>
-      <p class="note" id="pc-note">PC에서 쓰려면 카카오톡 나에게 보내기나 구글 드라이브로 공유하세요</p>
+      <p class="note" id="pc-note">PC로 보내려면: 「모두 저장」 → 구글 드라이브 앱에서 + → 업로드 → 다운로드 폴더의 zip (또는 카카오톡 나에게 보내기)</p>
       <p class="note">찍은 영상은 이 폰 안에 임시로 있어요. 「모두 저장」을 누르면 「다운로드」 폴더에 zip 파일 1개로 저장돼요.</p>
       <div class="danger-zone">
         <button id="btn-restart" class="btn btn-danger-outline">처음부터 다시</button>
         <p class="fine">찍어 둔 영상이 이 폰에서 모두 지워져요.</p>
       </div>
       <div class="foot">
-        <p class="ver" id="ver">식당 촬영 가이드 v3.8</p>
+        <p class="ver" id="ver">식당 촬영 가이드 v3.9</p>
         <p class="ver diag" id="diag" title="길게 누르면 상세"></p>
       </div>
     </div>
@@ -1105,7 +1105,7 @@ function showSummary(){
   prepShare();
 }
 
-const APP_VER = "v3.8";
+const APP_VER = "v3.9";
 
 /* ---- zip 만들기: 무압축(STORE), 외부 라이브러리·인터넷 없이 동작 ---- */
 const CRC_T = (()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = (c&1) ? (0xEDB88320^(c>>>1)) : (c>>>1); t[n]=c>>>0; } return t; })();
@@ -1204,37 +1204,59 @@ function saveOne(i){
   catch(e){ showStat("❌ 저장하지 못했습니다. 다시 눌러 보세요.", true); }
 }
 
-/* ---- 공유(Web Share API files) ---- */
-const SHARE_TIP = "공유가 안 켜지면: ① 「모두 폰에 저장」 → ② 카카오톡·드라이브 앱에서 「파일 첨부」로 zip을 고르세요.";
+/* ---- 공유(Web Share API files) ----
+ * 크롬(안드로이드)은 한 번에 공유하는 파일 합계가 약 50MB 를 넘으면 공유창을 열지 않고 실패한다(v3.8까지 「공유를 열지 못했습니다」의 원인).
+ * 그래서 영상을 45MB 이하·10개 이하 묶음으로 나눠, 버튼을 누를 때마다 한 묶음씩 공유한다. */
+const SHARE_TIP = "이렇게 하세요: ① 「모두 저장 (zip 1개)」를 누르고 ② 구글 드라이브 앱에서 + → 업로드 → 「다운로드」 폴더의 zip 을 고르세요. (카카오톡은 채팅방에서 + → 파일)";
+const SHARE_MAX = 45 * 1048576;
 function canShareFiles(files){ try{ return !!(navigator.share && navigator.canShare && navigator.canShare({files})); }catch(e){ return false; } }
-let _share = {mode:"none", videoFiles:null, zipFile:null};
+function shareBatches(vf){
+  const out = []; let cur = [], sz = 0;
+  vf.forEach(f=>{ if (cur.length && (sz + f.size > SHARE_MAX || cur.length >= 10)){ out.push(cur); cur = []; sz = 0; } cur.push(f); sz += f.size; });
+  if (cur.length) out.push(cur);
+  return out;
+}
+let _share = {mode:"none", batches:[], idx:0};
+function shareLabel(){
+  const n = _share.batches.length, btn = $("btn-share");
+  btn.textContent = n > 1 ? `카톡·드라이브로 공유 (${_share.idx + 1}/${n}묶음)` : "카톡·드라이브로 공유";
+}
 async function prepShare(){
   const es = clipEntries(), st = $("share-stat"), btn = $("btn-share");
-  _share = {mode:"none", videoFiles:null, zipFile:null};
+  _share = {mode:"none", batches:[], idx:0};
   if (!es.length){ btn.hidden = true; st.textContent = ""; return; }
   if (!(navigator.share && navigator.canShare)){
     btn.hidden = true;
-    st.innerHTML = "이 브라우저는 공유 기능을 지원하지 않습니다. " + SHARE_TIP; return;
+    st.textContent = "이 브라우저는 공유 기능을 지원하지 않습니다. " + SHARE_TIP; return;
   }
   const vf = es.map(c=>new File([c.blob], c.name, {type:c.blob.type||"video/mp4"}));
-  let zf = null;
-  try{ const z = await getZip(); zf = new File([z.blob], z.name, {type:"application/zip"}); }catch(e){}
-  if (vf.length <= 10 && canShareFiles(vf)){ _share = {mode:"videos", videoFiles:vf, zipFile:zf}; st.textContent = `이 브라우저는 영상 ${vf.length}개를 한 번에 공유할 수 있습니다. 공유창에서 카카오톡·드라이브를 고르세요.`; btn.hidden = false; }
-  else if (zf && canShareFiles([zf])){ _share = {mode:"zip", videoFiles:vf, zipFile:zf}; st.textContent = "영상 여러 개 공유는 막혀 있어 zip 1개로 공유합니다."; btn.hidden = false; }
-  else { btn.hidden = true; st.innerHTML = "이 브라우저는 파일 공유를 막고 있습니다. " + SHARE_TIP; }
+  const total = vf.reduce((a,f)=>a + f.size, 0), mb = (total/1048576).toFixed(0);
+  const tooBig = vf.filter(f=>f.size > SHARE_MAX).length;
+  const batches = shareBatches(vf);
+  if (!tooBig && canShareFiles(batches[0])){
+    _share = {mode:"videos", batches, idx:0}; btn.hidden = false; shareLabel();
+    st.textContent = batches.length === 1
+      ? `영상 ${vf.length}개(${mb}MB)를 한 번에 공유할 수 있어요. 공유창에서 카카오톡·드라이브를 고르세요.`
+      : `영상이 커서(${mb}MB) ${batches.length}묶음으로 나눠 공유해요. 공유 버튼을 ${batches.length}번 누르세요. 드라이브에는 「모두 저장」 뒤 드라이브 앱에서 zip 을 올리는 쪽이 한 번에 끝나요.`;
+  } else {
+    btn.hidden = true;
+    st.textContent = (tooBig ? "영상 한 개가 너무 커서 공유창으로는 보낼 수 없어요. " : "이 브라우저는 파일 공유를 막고 있어요. ") + SHARE_TIP;
+  }
 }
 async function shareAll(){
-  const t = "식당 촬영본 " + shopName();
+  const t = "식당 촬영본 " + shopName(), n = _share.batches.length;
+  if (_share.mode !== "videos" || !n){ showStat(SHARE_TIP, true); return; }
+  const files = _share.batches[_share.idx];
   try{
-    if (_share.mode === "videos"){
-      try{ await navigator.share({files:_share.videoFiles, title:t}); return; }
-      catch(e){ if (e && e.name === "AbortError") return; if (!(_share.zipFile && canShareFiles([_share.zipFile]))) throw e; }
-    }
-    if (_share.zipFile && canShareFiles([_share.zipFile])){ await navigator.share({files:[_share.zipFile], title:t}); return; }
-    throw new Error("no-share");
+    await navigator.share({files, title: n > 1 ? `${t} (${_share.idx + 1}/${n})` : t});
+    _share.idx++;
+    if (_share.idx >= n){ _share.idx = 0; showStat(`✅ 공유창으로 ${n > 1 ? n + "묶음을 모두 " : ""}넘겼어요. 받는 쪽 앱에서 올라갔는지 확인하세요.`); }
+    else showStat(`${_share.idx}/${n}묶음을 넘겼어요. 공유 버튼을 다시 눌러 다음 묶음을 보내세요.`);
+    shareLabel();
   }catch(e){
     if (e && e.name === "AbortError") return;
-    showStat("공유를 열지 못했습니다. " + SHARE_TIP, true);
+    const sz = (files.reduce((a,f)=>a + f.size, 0)/1048576).toFixed(0);
+    showStat(`공유창을 열지 못했어요(${(e && e.name) || "오류"} · ${files.length}개 ${sz}MB). ` + SHARE_TIP, true);
   }
 }
 
