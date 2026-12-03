@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1fae8a">
 <meta name="robots" content="noindex, nofollow">
-<meta name="app-version" content="v3.14">
+<meta name="app-version" content="v3.15">
 <meta name="description" content="식당 촬영 가이드 - 단계별 예시를 보며 그대로 찍고 저장하는 앱">
 <title>식당 촬영 가이드</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -325,13 +325,13 @@ dialog h3{font-size:var(--fs-20);margin-bottom:var(--sp-2);}
     <footer class="nat-foot">
       <div id="n-foot-guide">
         <p class="nat-hint" id="n-hint"></p>
-        <label id="n-lost-l" class="btn btn-primary btn-lg filebtn" hidden><span>방금 찍은 영상 넣기 (갤러리)</span><input type="file" id="n-lost" accept="video/*"></label>
+        <label id="n-lost-l" class="btn btn-primary btn-lg filebtn" hidden><span>방금 찍은 영상 넣기</span><input type="file" id="n-lost" accept="video/*"></label>
         <div class="nat-row" id="n-mainrow">
           <label id="n-cam-l" class="btn btn-primary btn-lg filebtn"><span><span aria-hidden="true">📷 </span>기본 카메라로 찍기</span><input type="file" id="n-cam" accept="video/*" capture="environment"></label>
           <button id="n-skip-big" class="btn btn-secondary btn-lg" type="button" hidden>건너뛰기</button>
         </div>
         <div class="nat-row">
-          <label id="n-gal-l" class="btn btn-secondary filebtn"><span>갤러리에서 고르기</span><input type="file" id="n-gal" accept="video/*"></label>
+          <label id="n-gal-l" class="btn btn-secondary filebtn"><span>찍어 둔 영상 넣기</span><input type="file" id="n-gal" accept="video/*"></label>
           <button id="n-appcam" class="btn btn-secondary" type="button" title="이 장면만 앱 카메라로 찍어요">앱 카메라로 찍기</button>
         </div>
       </div>
@@ -361,7 +361,7 @@ dialog h3{font-size:var(--fs-20);margin-bottom:var(--sp-2);}
       <button id="btn-start-set" class="btn btn-secondary" style="width:100%" type="button">카메라 설정</button>
       <p class="fine" id="fine-audio" hidden>소리도 함께 녹음해요(처음 찍을 때 마이크 허용을 눌러 주세요). 필요 없으면 촬영 화면 위쪽 「소리」를 끄세요.</p>
       <div class="foot">
-        <div class="ver" id="ver0">식당 촬영 가이드 v3.14</div>
+        <div class="ver" id="ver0">식당 촬영 가이드 v3.15</div>
         <div class="ver diag" id="diag0" title="길게 누르면 상세"></div>
       </div>
     </div>
@@ -437,6 +437,7 @@ dialog h3{font-size:var(--fs-20);margin-bottom:var(--sp-2);}
       </label>
       <section id="skip-box" class="skip-box" hidden aria-labelledby="skip-title">
         <h3 id="skip-title">건너뛴 장면 <span id="skip-count">0</span>개</h3>
+        <p class="note" id="gal-hint">「찍어 둔 영상 넣기」: 뜨는 창에서 <b>내 파일</b>(또는 갤러리)을 누르고 <b>동영상</b>에서 고르세요. 「카메라」를 누르면 새로 찍어요.</p>
         <ul class="sum-list" id="skip-list"></ul>
       </section>
       <ul class="sum-list" id="sum-list"></ul>
@@ -447,7 +448,7 @@ dialog h3{font-size:var(--fs-20);margin-bottom:var(--sp-2);}
         <p class="fine">찍어 둔 영상이 이 폰에서 모두 지워져요.</p>
       </div>
       <div class="foot">
-        <p class="ver" id="ver">식당 촬영 가이드 v3.14</p>
+        <p class="ver" id="ver">식당 촬영 가이드 v3.15</p>
         <p class="ver diag" id="diag" title="길게 누르면 상세"></p>
       </div>
     </div>
@@ -1286,8 +1287,8 @@ function showSummary(){
     li.innerHTML = `<div class="n">${two(o.st.번호)}</div><div class="nm">${o.st.항목명}${o.st.필수?"":" (선택)"}</div>`;
     const bt = document.createElement("button"); bt.className = "btn btn-primary go"; bt.textContent = "지금 촬영"; bt.dataset.i = o.i;
     bt.setAttribute("aria-label", `${o.st.항목명} 지금 촬영`); bt.addEventListener("click", ()=>redoStep(o.i));
-    const gb = document.createElement("button"); gb.className = "btn btn-secondary go"; gb.textContent = "갤러리에서 넣기"; gb.dataset.i = o.i;
-    gb.setAttribute("aria-label", `${o.st.항목명} 갤러리에서 넣기`); gb.addEventListener("click", ()=>{ galTarget = o.i; $("sum-gal").click(); });
+    const gb = document.createElement("button"); gb.className = "btn btn-secondary go"; gb.textContent = "찍어 둔 영상 넣기"; gb.dataset.i = o.i;
+    gb.setAttribute("aria-label", `${o.st.항목명} 찍어 둔 영상 넣기`); gb.addEventListener("click", ()=>{ galTarget = o.i; $("sum-gal").click(); });
     li.appendChild(bt); li.appendChild(gb); sl.appendChild(li);
   });
   const sn = $("skip-note"); sn.hidden = skipped.length === 0; sn.textContent = `건너뛴 장면 ${skipped.length}개가 남아 있어요`;
@@ -1295,7 +1296,7 @@ function showSummary(){
   prepShare();
 }
 
-const APP_VER = "v3.14";
+const APP_VER = "v3.15";
 
 /* ---- zip 만들기: 무압축(STORE), 외부 라이브러리·인터넷 없이 동작 ---- */
 const CRC_T = (()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = (c&1) ? (0xEDB88320^(c>>>1)) : (c>>>1); t[n]=c>>>0; } return t; })();
@@ -1491,7 +1492,7 @@ async function restart(){
   await enterScene();
 }
 
-const LOST_MSG = "방금 찍은 영상이 안 넘어왔어요. 갤러리에 저장돼 있으니 아래 「방금 찍은 영상 넣기」를 눌러 골라 주세요.";
+const LOST_MSG = "방금 찍은 영상이 안 넘어왔어요. 휴대폰에는 저장돼 있어요. 아래 「방금 찍은 영상 넣기」를 누르고, 뜨는 창에서 「내 파일」(또는 갤러리) → 「동영상」에서 맨 위 영상을 골라 주세요.";
 async function restoreProgress(){
   const recs = await dbAll();
   if (recs.length){
