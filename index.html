@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1fae8a">
 <meta name="robots" content="noindex, nofollow">
-<meta name="app-version" content="v3.10">
+<meta name="app-version" content="v3.11">
 <meta name="description" content="식당 촬영 가이드 - 단계별 예시를 보며 그대로 찍고 저장하는 앱">
 <title>식당 촬영 가이드</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -254,7 +254,7 @@ dialog h3{font-size:var(--fs-20);margin-bottom:var(--sp-2);}
       <p class="fine">소리도 함께 녹음해요(처음 찍을 때 마이크 허용을 눌러 주세요). 필요 없으면 촬영 화면 위쪽 「소리」를 끄세요.</p>
       <div class="foot">
         <div class="ver">예시 영상 출처: 유튜브 「먹대디」</div>
-        <div class="ver" id="ver0">식당 촬영 가이드 v3.10</div>
+        <div class="ver" id="ver0">식당 촬영 가이드 v3.11</div>
         <div class="ver diag" id="diag0" title="길게 누르면 상세"></div>
       </div>
     </div>
@@ -336,7 +336,7 @@ dialog h3{font-size:var(--fs-20);margin-bottom:var(--sp-2);}
         <p class="fine">찍어 둔 영상이 이 폰에서 모두 지워져요.</p>
       </div>
       <div class="foot">
-        <p class="ver" id="ver">식당 촬영 가이드 v3.10</p>
+        <p class="ver" id="ver">식당 촬영 가이드 v3.11</p>
         <p class="ver diag" id="diag" title="길게 누르면 상세"></p>
       </div>
     </div>
@@ -1010,7 +1010,9 @@ async function startRecording(){
     vTracks = cv.captureStream(30).getVideoTracks();
   }
   recStream = new MediaStream(aTrack ? [...vTracks, aTrack] : vTracks);
-  recorder = mime ? new MediaRecorder(recStream, {mimeType: mime}) : new MediaRecorder(recStream);
+  const REC_Q = {videoBitsPerSecond: 16000000, audioBitsPerSecond: 128000};   // v3.11: 기본값(약 6Mbps)이 낮아 화질이 뭉개짐 → 16Mbps 요청
+  try { recorder = new MediaRecorder(recStream, Object.assign(mime ? {mimeType: mime} : {}, REC_Q)); }
+  catch(e){ recorder = mime ? new MediaRecorder(recStream, {mimeType: mime}) : new MediaRecorder(recStream); }
   recorder.ondataavailable = (e)=>{ if (e.data && e.data.size>0) chunks.push(e.data); };
   recorder.onstop = onRecordingStop;
   recorder.start();
@@ -1119,7 +1121,7 @@ function showSummary(){
   prepShare();
 }
 
-const APP_VER = "v3.10";
+const APP_VER = "v3.11";
 
 /* ---- zip 만들기: 무압축(STORE), 외부 라이브러리·인터넷 없이 동작 ---- */
 const CRC_T = (()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = (c&1) ? (0xEDB88320^(c>>>1)) : (c>>>1); t[n]=c>>>0; } return t; })();
