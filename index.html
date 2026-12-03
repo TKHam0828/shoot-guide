@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1fae8a">
 <meta name="robots" content="noindex, nofollow">
-<meta name="app-version" content="v3.9">
+<meta name="app-version" content="v3.10">
 <meta name="description" content="식당 촬영 가이드 - 단계별 예시를 보며 그대로 찍고 저장하는 앱">
 <title>식당 촬영 가이드</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -237,10 +237,11 @@ dialog h3{font-size:var(--fs-20);margin-bottom:var(--sp-2);}
     <div class="screen-inner">
       <svg class="ic hero-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h1.5l1.2-2h6.6l1.2 2H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg>
       <h1 id="start-title">식당 촬영 가이드</h1>
-      <p class="lead" id="perm-msg">9장면을 순서대로 찍고, 마지막에 한 번에 저장해요.</p>
+      <p class="lead" id="perm-msg">필수 8장면과 선택 2장면을 순서대로 찍고, 마지막에 한 번에 저장해요.</p>
       <ol class="how" id="how-list">
         <li>장면마다 예시 영상을 보고 그대로 찍어요</li>
         <li>못 찍는 장면은 건너뛰고, 마지막에 다시 찍을 수 있어요</li>
+        <li>마지막 「특별한 점」에는 줄 서는 모습처럼 이 가게만의 자랑거리를 찍어요</li>
         <li>다 찍으면 파일 하나(zip)로 저장해 보내요</li>
       </ol>
       <div id="resume-box" class="notice" hidden role="status"></div>
@@ -253,7 +254,7 @@ dialog h3{font-size:var(--fs-20);margin-bottom:var(--sp-2);}
       <p class="fine">소리도 함께 녹음해요(처음 찍을 때 마이크 허용을 눌러 주세요). 필요 없으면 촬영 화면 위쪽 「소리」를 끄세요.</p>
       <div class="foot">
         <div class="ver">예시 영상 출처: 유튜브 「먹대디」</div>
-        <div class="ver" id="ver0">식당 촬영 가이드 v3.9</div>
+        <div class="ver" id="ver0">식당 촬영 가이드 v3.10</div>
         <div class="ver diag" id="diag0" title="길게 누르면 상세"></div>
       </div>
     </div>
@@ -261,9 +262,9 @@ dialog h3{font-size:var(--fs-20);margin-bottom:var(--sp-2);}
 
   <!-- 촬영 화면 -->
   <header class="top-bar" id="top-bar" hidden>
-    <div id="progress" role="progressbar" aria-label="촬영 진행" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0"></div>
+    <div id="progress" role="progressbar" aria-label="촬영 진행" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"></div>
     <div class="top-row">
-      <span class="count" id="count" aria-label="현재 단계">1/9</span>
+      <span class="count" id="count" aria-label="현재 단계">1/10</span>
       <h2 class="name" id="item-name">간판</h2>
       <span class="badge req" id="req-badge">필수</span>
     </div>
@@ -318,7 +319,7 @@ dialog h3{font-size:var(--fs-20);margin-bottom:var(--sp-2);}
   <!-- 요약 화면 -->
   <section id="summary-screen" hidden aria-labelledby="sum-title">
     <div class="sum-scroll">
-      <h2 id="sum-title">촬영 완료 <span id="sum-count">0</span>/9장</h2>
+      <h2 id="sum-title">촬영 완료 <span id="sum-count">0</span>/<span id="sum-total">10</span>장</h2>
       <label class="field" for="shopname2">
         <span class="field-label">가게 이름</span>
         <input id="shopname2" maxlength="20" placeholder="예: 우리식당" autocomplete="off">
@@ -335,7 +336,7 @@ dialog h3{font-size:var(--fs-20);margin-bottom:var(--sp-2);}
         <p class="fine">찍어 둔 영상이 이 폰에서 모두 지워져요.</p>
       </div>
       <div class="foot">
-        <p class="ver" id="ver">식당 촬영 가이드 v3.9</p>
+        <p class="ver" id="ver">식당 촬영 가이드 v3.10</p>
         <p class="ver diag" id="diag" title="길게 누르면 상세"></p>
       </div>
     </div>
@@ -448,7 +449,7 @@ function todayStr(){
 }
 
 /* 파일명 규칙(v3.4): NN_장면이름_가게명_YYYYMMDD.확장자 — 번호는 단계 번호 고정(01 간판 … 09 영업정보) */
-const SCENE_SHORT = {1:"간판",2:"입장",3:"내부",4:"메뉴판",5:"대표음식",6:"다른각도",7:"서브메뉴",8:"먹는모습",9:"영업정보"};
+const SCENE_SHORT = {1:"간판",2:"입장",3:"내부",4:"메뉴판",5:"대표음식",6:"다른각도",7:"서브메뉴",8:"먹는모습",9:"영업정보",10:"특별한점"};
 function cleanName(v){ return String(v||"").replace(/[\\\/:*?"<>|\x00-\x1f]/g,"").replace(/\s+/g,"").replace(/^\.+|\.+$/g,""); }
 function shopName(){ return cleanName($("shopname").value).slice(0,20) || "내식당"; }
 function sceneOf(st){ return SCENE_SHORT[st.번호] || cleanName(st.항목명); }
@@ -457,7 +458,7 @@ function two(n){ return String(n).padStart(2,"0"); }
 function fileNameFor(st, type, shop, day){ return `${two(st.번호)}_${sceneOf(st)}_${shop||shopName()}_${day||todayStr()}.${extOf(type)}`; }
 
 const STEPS_DATA = /*STEPS_INLINE*/{
-  "소스": "식당 촬영 가이드 9장면",
+  "소스": "식당 촬영 가이드 10장면(필수 8 + 선택 2)",
   "steps": [
     {
       "번호": 1,
@@ -575,6 +576,19 @@ const STEPS_DATA = /*STEPS_INLINE*/{
       "피하세요": "실제 가게 정보가 없는데 남의 가게 정보로 대충 채움",
       "예시썸네일": "thumbs/scene_09.jpg",
       "최소길이초": 7
+    },
+    {
+      "번호": 10,
+      "항목명": "특별한 점",
+      "필수": false,
+      "한줄": "이 가게만의 자랑거리 한 장면(선택)",
+      "불릿": [
+        "줄 서는 모습·넓은 주차장·직접 만드는 과정·수상 인증처럼 손님이 오고 싶어지는 것",
+        "전하고 싶은 말이 있으면 찍으면서 말로 설명하세요(소리가 같이 녹음돼요)"
+      ],
+      "피하세요": "다른 손님 얼굴이 크게 잡힘, 앞에서 찍은 것과 같은 화면",
+      "예시썸네일": "thumbs/scene_10.jpg",
+      "최소길이초": 5
     }
   ]
 }/*END*/;
@@ -619,7 +633,7 @@ function pipLoad(){
   const pv = $("pipv");
   pv.muted = true; pv.defaultMuted = true; pv.setAttribute("disableRemotePlayback", "");
   pv.poster = st.예시썸네일;
-  pv.src = (window.__VIDEOS && window.__VIDEOS[st.번호]) || st.예시영상 || ("videos/step_0" + st.번호 + ".mp4");
+  pv.src = (window.__VIDEOS && window.__VIDEOS[st.번호]) || st.예시영상 || ("videos/step_" + two(st.번호) + ".mp4");
   pv.loop = true;
   const pp = pv.play(); if (pp && pp.catch) pp.catch(()=>{});
 }
@@ -1087,7 +1101,7 @@ function showSummary(){
     }
     list.appendChild(row);
   });
-  $("sum-count").textContent = doneCount;
+  $("sum-count").textContent = doneCount; $("sum-total").textContent = STEPS.length;
   redoIdx = null;
   const skipped = STEPS.map((st,i)=>({st,i})).filter(o=>!clips[o.i] || clips[o.i].skipped);
   $("skip-box").hidden = skipped.length === 0;
@@ -1105,7 +1119,7 @@ function showSummary(){
   prepShare();
 }
 
-const APP_VER = "v3.9";
+const APP_VER = "v3.10";
 
 /* ---- zip 만들기: 무압축(STORE), 외부 라이브러리·인터넷 없이 동작 ---- */
 const CRC_T = (()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = (c&1) ? (0xEDB88320^(c>>>1)) : (c>>>1); t[n]=c>>>0; } return t; })();
