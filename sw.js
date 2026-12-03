@@ -1,6 +1,6 @@
-// 식당 촬영 가이드 앱 v3.7 — 완전 오프라인 캐시(캐시 우선). 한 번 열어 두면 네트워크 없이 실행된다.
+// 식당 촬영 가이드 앱 v3.8 — 완전 오프라인 캐시(캐시 우선). 한 번 열어 두면 네트워크 없이 실행된다.
 // 새 판을 낼 때마다 CACHE 이름을 올린다(옛 캐시는 activate 때 지운다). IndexedDB(촬영본)는 건드리지 않는다.
-const CACHE = "shoot-guide-v3-7-r13";
+const CACHE = "shoot-guide-v3-8-r14";
 const NUMS = [1,2,3,4,5,6,7,8,9];
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./steps.json", "./icons/icon-192.png", "./icons/icon-512.png"]
   .concat(NUMS.map(n=>"./thumbs/scene_0"+n+".jpg"))
