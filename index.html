@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1fae8a">
 <meta name="robots" content="noindex, nofollow">
-<meta name="app-version" content="v3.12">
+<meta name="app-version" content="v3.13">
 <meta name="description" content="식당 촬영 가이드 - 단계별 예시를 보며 그대로 찍고 저장하는 앱">
 <title>식당 촬영 가이드</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -253,7 +253,7 @@ dialog h3{font-size:var(--fs-20);margin-bottom:var(--sp-2);}
       <button id="btn-start-cam" class="btn btn-primary btn-lg" style="width:100%">카메라 켜기</button>
       <p class="fine">소리도 함께 녹음해요(처음 찍을 때 마이크 허용을 눌러 주세요). 필요 없으면 촬영 화면 위쪽 「소리」를 끄세요.</p>
       <div class="foot">
-        <div class="ver" id="ver0">식당 촬영 가이드 v3.12</div>
+        <div class="ver" id="ver0">식당 촬영 가이드 v3.13</div>
         <div class="ver diag" id="diag0" title="길게 누르면 상세"></div>
       </div>
     </div>
@@ -335,7 +335,7 @@ dialog h3{font-size:var(--fs-20);margin-bottom:var(--sp-2);}
         <p class="fine">찍어 둔 영상이 이 폰에서 모두 지워져요.</p>
       </div>
       <div class="foot">
-        <p class="ver" id="ver">식당 촬영 가이드 v3.12</p>
+        <p class="ver" id="ver">식당 촬영 가이드 v3.13</p>
         <p class="ver diag" id="diag" title="길게 누르면 상세"></p>
       </div>
     </div>
@@ -355,6 +355,7 @@ dialog h3{font-size:var(--fs-20);margin-bottom:var(--sp-2);}
     <p class="fine">화면이 휴대폰 기본 카메라와 다르게 보이면 다른 카메라를 골라 보세요. 고른 값은 이 폰에 저장돼요.</p>
     <label class="field" for="lens-main"><span class="field-label">기본 렌즈 (1배)</span><select id="lens-main"></select></label>
     <label class="field" for="lens-wide"><span class="field-label">0.6배 렌즈 (넓게)</span><select id="lens-wide"></select></label>
+    <label class="field" for="opt-quality"><span class="field-label">화질</span><select id="opt-quality"><option value="high">고화질 (기본 · 1080p)</option><option value="max">최고화질 (4K · 파일이 아주 커요)</option><option value="normal">용량 작게 (1080p · 화질 낮음)</option></select></label>
     <p class="fine" id="lens-res"></p>
     <div class="dlg-btns">
       <button type="button" id="lens-auto" class="btn btn-secondary">자동 선택</button>
@@ -655,11 +656,18 @@ const zr = (c)=>(c && c.zoom && c.zoom.max > c.zoom.min) ? {min:c.zoom.min, max:
 const fz = (v)=>(Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : v.toFixed(1).replace(/^0\./, "."));
 const isRec = ()=>{ try{ return !!(recorder && recorder.state === "recording"); }catch(e){ return false; } };
 async function gum(vc){ return navigator.mediaDevices.getUserMedia({video: vc, audio: false}); }
+const QUALITY_KEY = "shootguide_quality";
+const QUALITY = {high:{w:1920, h:1080, vb:20000000, name:"고화질"}, max:{w:3840, h:2160, vb:45000000, name:"최고화질(4K)"}, normal:{w:1920, h:1080, vb:8000000, name:"용량 작게"}};
+function qKey(){ let k = "high"; try{ k = localStorage.getItem(QUALITY_KEY) || "high"; }catch(e){} return QUALITY[k] ? k : "high"; }
+function qNow(){ return QUALITY[qKey()]; }
 async function openCam(sel){
-  const st = await gum(Object.assign({}, sel, {width:{ideal:1920}, height:{ideal:1080}}));
+  const q = qNow();
+  let st;
+  try{ st = await gum(Object.assign({}, sel, {width:{ideal:q.w}, height:{ideal:q.h}, frameRate:{ideal:30}})); }
+  catch(e){ st = await gum(Object.assign({}, sel, {width:{ideal:1920}, height:{ideal:1080}})); }
   try{
     const t = st.getVideoTracks()[0], s = t.getSettings ? t.getSettings() : {};
-    if (s.width && s.height && window.innerHeight > window.innerWidth && s.width > s.height) await t.applyConstraints({width:{ideal:1080}, height:{ideal:1920}});
+    if (s.width && s.height && window.innerHeight > window.innerWidth && s.width > s.height) await t.applyConstraints({width:{ideal:q.h}, height:{ideal:q.w}});
   }catch(e){}
   return st;
 }
@@ -765,7 +773,8 @@ function fillLensDlg(){
   b.appendChild(opt("", mainMin < 0.99 ? "필요 없음 (기본 렌즈가 직접 지원)" : "쓰지 않음", !lensWide));
   rows.filter(r=>r.id !== lensMain && !IS_FRONT.test(r.label||"")).forEach(r=>b.appendChild(opt(r.id, lensName(r), r.id === lensWide)));
   b.disabled = mainMin < 0.99;
-  $("lens-res").textContent = "지금 화면: " + ((vtrack && vtrack.label) || "카메라") + " · " + camRes() + (lensManual.main || lensManual.wide ? " · 직접 고름" : " · 자동 선택");
+  $("opt-quality").value = qKey();
+  $("lens-res").textContent = "지금 화면: " + ((vtrack && vtrack.label) || "카메라") + " · " + camRes() + " · " + qNow().name + " " + Math.round(qNow().vb/1000000) + "Mbps" + (lensManual.main || lensManual.wide ? " · 직접 고름" : " · 자동 선택");
 }
 async function reopenMain(){
   lensBusy = true;
@@ -785,6 +794,11 @@ async function reopenMain(){
     fillLensDlg(); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
   });
   $("lens-close").addEventListener("click", ()=>{ if (dlg.close) dlg.close(); else dlg.removeAttribute("open"); });
+  $("opt-quality").addEventListener("change", async (e)=>{
+    try{ localStorage.setItem(QUALITY_KEY, e.target.value); }catch(e2){}
+    await reopenMain(); fillLensDlg();
+    toast(qNow().name + " · " + camRes() + (qKey()==="max" && !/2160|3840/.test(camRes()) ? " (이 카메라는 4K가 안 돼 가능한 최고로 찍어요)" : ""));
+  });
   $("lens-main").addEventListener("change", async (e)=>{
     lensMain = e.target.value; lensManual.main = true; if (lensWide === lensMain) lensWide = null;
     saveLens(); await reopenMain(); fillLensDlg();
@@ -903,7 +917,7 @@ function diagLine(){
 function diagDetail(){
   const d = diagInfo();
   return ["버전 " + APP_VER + " · 화면 " + phase + " · " + (document.hidden ? "숨김" : "보임") + " · 포커스 " + document.hasFocus(),
-    "카메라 렌즈: " + (lensInfo || "아직 없음") + " / 해상도 " + (vtrack ? camRes() : "-") + (lensManual.main || lensManual.wide ? " / 직접 고름" : ""),
+    "카메라 렌즈: " + (lensInfo || "아직 없음") + " / 해상도 " + (vtrack ? camRes() : "-") + " / 화질 " + qNow().name + " " + Math.round(qNow().vb/1000000) + "Mbps" + (lensManual.main || lensManual.wide ? " / 직접 고름" : ""),
     "활성 트랙: " + (d.tr.map(t=>t.kind+"("+(t.label||"").slice(0,18)+")").join(", ") || "없음"),
     "재생 중 video: " + (d.vids.map(v=>v.id||"video").join(", ") || "없음"),
     "마이크 설정: " + (localStorage.getItem("shootguide_audio")!=="0" ? "켜짐" : "꺼짐"),
@@ -984,7 +998,7 @@ function renderStep(){
 async function startRecording(){
   if (!stream || !vtrack || vtrack.readyState !== "live"){ try{ await acquireCamera(); }catch(e){ showPermError(e); return; } }
   chunks = [];
-  const cands = ["video/mp4;codecs=avc1,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm"];
+  const cands = ["video/mp4;codecs=avc1.64002A,mp4a.40.2","video/mp4;codecs=avc1.640028,mp4a.40.2","video/mp4;codecs=avc1,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm"];   // v3.13: H.264 High 우선(Baseline 보다 같은 용량에서 선명)
   const mime = cands.find(m=>MediaRecorder.isTypeSupported(m)) || "";
   recMime = mime;
   // 소리는 켰을 때만, 녹화 시작 순간에 마이크를 잡는다
@@ -1009,7 +1023,7 @@ async function startRecording(){
     vTracks = cv.captureStream(30).getVideoTracks();
   }
   recStream = new MediaStream(aTrack ? [...vTracks, aTrack] : vTracks);
-  const REC_Q = {videoBitsPerSecond: 16000000, audioBitsPerSecond: 128000};   // v3.11: 기본값(약 6Mbps)이 낮아 화질이 뭉개짐 → 16Mbps 요청
+  const REC_Q = {videoBitsPerSecond: qNow().vb, audioBitsPerSecond: 128000};   // v3.13: 화질 설정에 따라 8/20/45Mbps(기본 고화질 20Mbps)
   try { recorder = new MediaRecorder(recStream, Object.assign(mime ? {mimeType: mime} : {}, REC_Q)); }
   catch(e){ recorder = mime ? new MediaRecorder(recStream, {mimeType: mime}) : new MediaRecorder(recStream); }
   recorder.ondataavailable = (e)=>{ if (e.data && e.data.size>0) chunks.push(e.data); };
@@ -1120,7 +1134,7 @@ function showSummary(){
   prepShare();
 }
 
-const APP_VER = "v3.12";
+const APP_VER = "v3.13";
 
 /* ---- zip 만들기: 무압축(STORE), 외부 라이브러리·인터넷 없이 동작 ---- */
 const CRC_T = (()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = (c&1) ? (0xEDB88320^(c>>>1)) : (c>>>1); t[n]=c>>>0; } return t; })();
