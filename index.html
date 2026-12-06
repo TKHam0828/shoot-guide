@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1fae8a">
 <meta name="robots" content="noindex, nofollow">
-<meta name="app-version" content="v3.16">
+<meta name="app-version" content="v3.17">
 <meta name="description" content="식당 촬영 가이드 - 단계별 예시를 보며 그대로 찍고 저장하는 앱">
 <title>식당 촬영 가이드</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -245,6 +245,11 @@ dialog h3{font-size:var(--fs-20);margin-bottom:var(--sp-2);}
 #n-progress i.done{background:var(--accent);} #n-progress i.cur{background:#fff;} #n-progress i.skip{background:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7);}
 .nat-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:var(--sp-3) calc(var(--sp-4) + var(--sar)) var(--sp-3) calc(var(--sp-4) + var(--sal));display:flex;flex-direction:column;gap:var(--sp-3);}
 #n-guide,#n-review{display:flex;flex-direction:column;gap:var(--sp-3);}
+#n-anim{display:block;margin:0 auto;height:min(34dvh,300px);aspect-ratio:9/16;width:auto;max-width:100%;object-fit:cover;border-radius:var(--r-m);border:2px solid var(--accent);background:#111;}
+#n-anim[hidden]{display:none;}
+.toast.top{bottom:auto;top:36%;}
+#mode-dlg .dlg-btns{flex-wrap:wrap;}
+#mode-reset{flex:1 1 100%;}
 #n-vid{display:block;margin:0 auto;height:min(34dvh,300px);aspect-ratio:9/16;width:auto;max-width:100%;object-fit:cover;border-radius:var(--r-m);border:2px solid var(--accent);background:#111;}
 #n-prev{display:block;margin:0 auto;max-width:100%;max-height:min(34dvh,300px);border-radius:var(--r-m);border:2px solid var(--accent);background:#111;}
 .nat-tip{font-size:var(--fs-20);font-weight:800;line-height:1.3;text-align:center;}
@@ -302,6 +307,7 @@ dialog h3{font-size:var(--fs-20);margin-bottom:var(--sp-2);}
       <div id="n-msg" class="nat-warn" role="status" hidden></div>
       <div id="n-guide">
         <video id="n-vid" muted loop playsinline autoplay preload="auto" aria-label="예시 영상"></video>
+        <img id="n-anim" alt="예시 움직이는 그림" hidden>
         <p class="nat-tip" id="n-tip"></p>
         <ul class="bullets nat-txt" id="n-bullets"></ul>
         <p class="avoid nat-txt" id="n-avoid"></p>
@@ -336,10 +342,8 @@ dialog h3{font-size:var(--fs-20);margin-bottom:var(--sp-2);}
         </div>
       </div>
       <div id="n-foot-review" hidden>
-        <div class="nat-row">
-          <label id="n-re-l" class="btn btn-secondary btn-lg filebtn"><span>다시 찍기</span><input type="file" id="n-re" accept="video/*" capture="environment"></label>
-          <button id="n-next" class="btn btn-primary btn-lg" type="button">다음 장면</button>
-        </div>
+        <button id="n-next" class="btn btn-primary btn-lg" type="button">다음 장면으로</button>
+        <label id="n-re-l" class="btn btn-secondary btn-lg filebtn"><span>다시 찍기</span><input type="file" id="n-re" accept="video/*" capture="environment"></label>
       </div>
     </footer>
   </section>
@@ -361,7 +365,7 @@ dialog h3{font-size:var(--fs-20);margin-bottom:var(--sp-2);}
       <button id="btn-start-set" class="btn btn-secondary" style="width:100%" type="button">카메라 설정</button>
       <p class="fine" id="fine-audio" hidden>소리도 함께 녹음해요(처음 찍을 때 마이크 허용을 눌러 주세요). 필요 없으면 촬영 화면 위쪽 「소리」를 끄세요.</p>
       <div class="foot">
-        <div class="ver" id="ver0">식당 촬영 가이드 v3.16</div>
+        <div class="ver" id="ver0">식당 촬영 가이드 v3.17</div>
         <div class="ver diag" id="diag0" title="길게 누르면 상세"></div>
       </div>
     </div>
@@ -448,7 +452,7 @@ dialog h3{font-size:var(--fs-20);margin-bottom:var(--sp-2);}
         <p class="fine">찍어 둔 영상이 이 폰에서 모두 지워져요.</p>
       </div>
       <div class="foot">
-        <p class="ver" id="ver">식당 촬영 가이드 v3.16</p>
+        <p class="ver" id="ver">식당 촬영 가이드 v3.17</p>
         <p class="ver diag" id="diag" title="길게 누르면 상세"></p>
       </div>
     </div>
@@ -487,6 +491,7 @@ dialog h3{font-size:var(--fs-20);margin-bottom:var(--sp-2);}
     <div id="mode-box-dlg"></div>
     <p class="fine">기본 카메라 방식은 손떨림 보정·밝기 보정·기기 최고 화질을 휴대폰 카메라가 알아서 처리해요. 따로 설정하지 않아도 돼요.</p>
     <div class="dlg-btns">
+      <button type="button" id="mode-reset" class="btn btn-danger">처음부터 다시</button>
       <button type="button" id="mode-home" class="btn btn-secondary">처음 화면</button>
       <button type="button" id="mode-close" class="btn btn-primary">닫기</button>
     </div>
@@ -537,7 +542,8 @@ let recMime = '';
 /* IndexedDB 임시 보관: 중간에 꺼도 이어 찍기 */
 let _db = null;
 function dbOpen(){ return new Promise((res,rej)=>{ if(_db) return res(_db); const r=indexedDB.open('shootguide',1); r.onupgradeneeded=()=>r.result.createObjectStore('clips',{keyPath:'idx'}); r.onsuccess=()=>{_db=r.result;res(_db);}; r.onerror=()=>rej(r.error); }); }
-async function dbPut(rec){ try{ const d=await dbOpen(); return new Promise(r=>{const t=d.transaction('clips','readwrite'); t.objectStore('clips').put(rec); t.oncomplete=()=>r(true); t.onerror=()=>r(false);}); }catch(e){return false;} }
+/* v3.17: 저장이 멈추거나(용량 초과 abort·브라우저 무응답) 실패해도 반드시 끝난다 — 20초 안에 응답이 없으면 실패(false)로 돌려 확인 화면이 뜨게 한다 */
+async function dbPut(rec){ try{ const d=await Promise.race([dbOpen(), new Promise((_,rj)=>setTimeout(()=>rj(new Error("db-open-timeout")), 8000))]); return await new Promise(r=>{ let fin=false; const done=(v)=>{ if(!fin){ fin=true; clearTimeout(tm); r(v); } }; const tm=setTimeout(()=>done(false), 20000); try{ const t=d.transaction('clips','readwrite'); t.objectStore('clips').put(rec); t.oncomplete=()=>done(true); t.onerror=()=>done(false); t.onabort=()=>done(false); }catch(e){ done(false); } }); }catch(e){return false;} }
 async function dbDel(i){ try{ const d=await dbOpen(); return new Promise(r=>{const t=d.transaction('clips','readwrite'); t.objectStore('clips').delete(i); t.oncomplete=()=>r(true);}); }catch(e){} }
 async function dbAll(){ try{ const d=await dbOpen(); return new Promise(r=>{const q=d.transaction('clips').objectStore('clips').getAll(); q.onsuccess=()=>r(q.result||[]); q.onerror=()=>r([]);}); }catch(e){return [];} }
 async function dbClear(){ try{ const d=await dbOpen(); return new Promise(r=>{const t=d.transaction('clips','readwrite'); t.objectStore('clips').clear(); t.oncomplete=()=>r(true);}); }catch(e){} }
@@ -580,6 +586,7 @@ function renderProgress(){
 function toast(msg, ms=2200){
   const t = $("toast");
   t.textContent = msg;
+  t.classList.toggle("top", phase === "native");   // v3.17: 장면 안내 화면에서는 버튼(이 장면 건너뛰기 등)을 가리지 않게 위쪽에 띄운다
   t.classList.add("show");
   clearTimeout(t._h);
   t._h = setTimeout(()=>t.classList.remove("show"), ms);
@@ -1283,7 +1290,7 @@ function showSummary(){
   prepShare();
 }
 
-const APP_VER = "v3.16";
+const APP_VER = "v3.17";
 
 /* ---- zip 만들기: 무압축(STORE), 외부 라이브러리·인터넷 없이 동작 ---- */
 const CRC_T = (()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = (c&1) ? (0xEDB88320^(c>>>1)) : (c>>>1); t[n]=c>>>0; } return t; })();
@@ -1470,13 +1477,16 @@ async function redoStep(i){
 }
 
 async function restart(){
-  const n = clipEntries().length;
-  if (!(await askConfirm({title:"처음부터 다시 할까요?", body:`찍어 둔 영상 ${n}개가 이 폰에서 모두 지워져요. 지우기 전에 「모두 저장」을 눌렀는지 확인하세요.`, ok:"모두 지우고 다시 시작", danger:true}))) return;
+  /* v3.17: 「처음부터 다시」 — 확인 두 번. 이 앱이 저장한 기록(IndexedDB 영상·진행 상태·가게 이름 등 localStorage)만 지운다. 폰 갤러리 원본·이미 내보낸 zip은 건드리지 않는다 */
+  if (isRec()){ toast("녹화 중에는 쓸 수 없어요"); return; }
+  closeDlg($("mode-dlg"));
+  const n = Object.values(clips).filter(c=>c && !c.skipped).length;
+  if (!(await askConfirm({title:"처음부터 다시 할까요?", body:`찍은 장면 ${n}개와 가게 정보가 이 앱에서 모두 지워지고 1번부터 다시 시작해요. 되돌릴 수 없어요. 폰 갤러리에 저장된 원본 영상과 이미 내보낸 zip 파일은 지워지지 않아요(앱이 지울 수 없어요).`, ok:"계속", danger:true}))) return;
+  if (!(await askConfirm({title:"정말 모두 지울까요?", body:`찍은 장면 ${n}개 기록이 사라져요. 이 창에서 「지우고 처음부터」를 누르면 바로 지워져요.`, ok:"지우고 처음부터", danger:true}))) return;
   idx = 0; redoIdx = null; backFrom = null; sceneMode = null; clips = {}; _zipCache = null; _stamp = null;
-  await dbClear(); localStorage.removeItem("shootguide_idx"); lsDel(CUR_KEY); clearPending();
-  $("summary-screen").hidden = true;
-  $("save-stat").hidden = true;
-  await enterScene();
+  try{ await dbClear(); }catch(e){}
+  try{ Object.keys(localStorage).filter(k=>k.indexOf("shootguide_") === 0).forEach(k=>localStorage.removeItem(k)); localStorage.setItem("shootguide_steps", "9"); }catch(e){}
+  location.reload();   // 깨끗한 시작 화면(1/9)으로
 }
 
 const LOST_MSG = "방금 찍은 영상이 안 넘어왔어요. 휴대폰에는 저장돼 있어요. 아래 「방금 찍은 영상 넣기」를 누르고, 뜨는 창에서 「내 파일」(또는 갤러리) → 「동영상」에서 맨 위 영상을 골라 주세요.";
@@ -1638,9 +1648,18 @@ function nvidLoad(){
   const st = STEPS[idx]; if (!st) return;
   const v = $("n-vid"); v.muted = true; v.defaultMuted = true; v.setAttribute("disableRemotePlayback", "");
   v.poster = st.예시썸네일; v.src = exampleSrc(st); v.loop = true;
+  const im = $("n-anim"); im.hidden = true; v.hidden = false;
   const pp = v.play(); if (pp && pp.catch) pp.catch(()=>{});
+  /* v3.17: 자동 재생이 막히거나(절전·데이터 절약) 재생이 안 움직이면 움직이는 그림(WebP)으로 바꿔 보여 준다 */
+  const key = st.번호; clearTimeout(nvidLoad._t);
+  nvidLoad._t = setTimeout(()=>{
+    if (phase !== "native" || !STEPS[idx] || STEPS[idx].번호 !== key) return;
+    if (!v.paused && v.currentTime > 0.05) return;
+    im.onload = ()=>{ im.hidden = false; v.hidden = true; };
+    im.src = "anim/step_" + two(key) + ".webp";
+  }, 1800);
 }
-function nvidStop(){ const v = $("n-vid"); try{ v.pause(); v.removeAttribute("src"); v.load(); }catch(e){} }
+function nvidStop(){ clearTimeout(nvidLoad._t); const v = $("n-vid"); try{ v.pause(); v.removeAttribute("src"); v.load(); }catch(e){} }
 function prevStop(){ const p = $("n-prev"); try{ p.pause(); p.removeAttribute("src"); p.load(); }catch(e){} if (nUrl){ URL.revokeObjectURL(nUrl); nUrl = null; } }
 function stopAuto(){ clearTimeout(nTimer); nTimer = 0; $("n-auto").hidden = true; }
 
@@ -1703,11 +1722,17 @@ function showReview(c, auto){
   $("n-warns").innerHTML = w.map(x=>`<p class="${x.bad ? "nat-warn" : "nat-info"}" role="status">${x.t}</p>`).join("");
   nUrl = URL.createObjectURL(c.blob); $("n-prev").src = nUrl + "#t=0.1";
   const last = redoIdx !== null || backFrom !== null || idx + 1 >= STEPS.length;
-  $("n-next").textContent = problem ? "그대로 쓰고 다음" : (redoIdx !== null || idx + 1 >= STEPS.length ? "마지막 화면으로" : (backFrom !== null ? "원래 장면으로" : "다음 장면"));
-  $("n-next").className = "btn btn-lg " + (problem ? "btn-secondary" : "btn-primary");
-  $("n-re-l").className = "btn btn-lg filebtn " + (problem ? "btn-primary" : "btn-secondary");
+  /* v3.17: 「다음」 버튼은 항상 크고 눈에 띄게(자동 진행이 어떤 이유로든 멈춰도 눈에 보이는 길). 문제 있는 영상도 자동으로 넘어가되 읽을 시간을 더 준다 */
+  const dest = (redoIdx !== null || idx + 1 >= STEPS.length) ? "마지막 화면으로" : (backFrom !== null ? "원래 장면으로" : "다음 장면으로");
+  $("n-next").textContent = dest;
+  $("n-next").className = "btn btn-lg btn-primary";
+  $("n-re-l").className = "btn btn-lg filebtn btn-secondary";
   stopAuto();
-  if (auto && !problem){ $("n-auto").hidden = false; nTimer = setTimeout(nNext, 2000); }
+  if (auto){
+    const ms = problem ? 5000 : 2000;
+    $("n-auto").textContent = `${ms/1000}초 뒤 ${dest} 넘어가요` + (problem ? " · 다시 찍으려면 아래 「다시 찍기」" : "");
+    $("n-auto").hidden = false; nTimer = setTimeout(nNext, ms);
+  }
 }
 function nNext(){
   stopAuto(); prevStop();
@@ -1755,9 +1780,14 @@ async function onNativeInput(inp){
   inp.value = ""; clearPending();
   if (!f) return;
   stopAuto(); toast("영상을 받는 중이에요…", 8000);
-  const r = await ingestFile(f, how, idx);
+  const at = idx;   // v3.17: 받는 동안 장면이 바뀌어도 이 영상은 찍은 장면에 들어간다
+  let r;
+  try{ r = await ingestFile(f, how, at); }
+  catch(e){ r = clips[at] && clips[at].blob ? {ok:true, rec:clips[at]} : {ok:false, why:"error"}; }   // 읽다 실패해도 이미 담긴 영상이 있으면 확인 화면으로
   $("toast").classList.remove("show");
+  if (idx !== at){ idx = at; }
   if (!r.ok){
+    if (r.why === "error"){ renderNative("영상을 받다가 오류가 났어요. 「방금 찍은 영상 넣기」로 다시 골라 주세요.", {lost:true}); return; }
     renderNative(r.why === "photo" ? "사진이 아니라 동영상으로 찍어 주세요. 카메라가 열리면 아래에서 「동영상」을 고르고 다시 찍어요." : "동영상 파일이 아니에요. 동영상으로 다시 골라 주세요.", {});
     return;
   }
@@ -1785,6 +1815,7 @@ async function onNativeInput(inp){
   $("n-settings").addEventListener("click", ()=>{ stopAuto(); syncModeUI(); $("mode-home").hidden = false; openDlg($("mode-dlg")); });
   $("btn-start-set").addEventListener("click", ()=>{ syncModeUI(); $("mode-home").hidden = true; openDlg($("mode-dlg")); });
   $("mode-close").addEventListener("click", ()=>closeDlg($("mode-dlg")));
+  $("mode-reset").addEventListener("click", restart);
   $("mode-home").addEventListener("click", ()=>{
     closeDlg($("mode-dlg")); stopAuto(); prevStop(); pipStop(); lsDel(CUR_KEY); clearPending();
     $("native-screen").hidden = true; phase = "start";
