@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1fae8a">
 <meta name="robots" content="noindex, nofollow">
-<meta name="app-version" content="v3.18">
+<meta name="app-version" content="v3.19">
 <meta name="description" content="식당 촬영 가이드 - 단계별 예시를 보며 그대로 찍고 저장하는 앱">
 <title>식당 촬영 가이드</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -108,7 +108,7 @@ button{font:inherit;color:inherit;}
 .skip-note{font-size:var(--fs-14);font-weight:700;color:var(--warn-bg);}
 .danger-zone{margin-top:var(--sp-6);padding-top:var(--sp-4);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:var(--sp-2);align-items:flex-start;}
 .sum-actions{background:var(--surface);border-top:1px solid var(--line);padding:var(--sp-3) calc(var(--sp-4) + var(--sar)) calc(var(--sp-3) + var(--sab)) calc(var(--sp-4) + var(--sal));display:flex;flex-direction:column;gap:var(--sp-2);}
-.sum-actions .btn{width:100%;}
+.sum-actions > .btn{width:100%;}
 .stat{font-size:var(--fs-14);line-height:1.5;border-radius:var(--r-m);padding:var(--sp-3);background:rgba(31,174,138,.18);border:1px solid var(--accent);max-height:30vh;overflow-y:auto;}
 .stat.err{background:rgba(229,57,45,.18);border-color:var(--danger-text);}
 
@@ -158,9 +158,10 @@ dialog h3{font-size:var(--fs-20);margin-bottom:var(--sp-2);}
 .nat-auto{text-align:center;font-weight:700;color:var(--accent-text);font-size:1.0625rem;}
 .nat-foot{background:var(--surface);border-top:1px solid var(--line);padding:var(--sp-3) calc(var(--sp-4) + var(--sar)) calc(var(--sp-3) + var(--sab)) calc(var(--sp-4) + var(--sal));}
 #n-foot-guide,#n-foot-review{display:flex;flex-direction:column;gap:var(--sp-2);}
-.nat-hint{font-size:1.0625rem;line-height:1.4;background:rgba(31,174,138,.18);border-radius:var(--r-s);padding:var(--sp-2) var(--sp-3);text-align:start;}
-.nat-row{display:flex;gap:var(--sp-2);} .nat-row > *{flex:1;min-width:0;}
+.nat-hint{font-size:.9375rem;line-height:1.4;background:rgba(31,174,138,.18);border-radius:var(--r-s);padding:var(--sp-2) var(--sp-3);text-align:start;}
+.nat-row{display:flex;gap:var(--sp-2);} .nat-row > *{flex:1 1 0;min-width:0;white-space:nowrap;} .nat-row > :first-child{flex-grow:6;} .nat-row > :last-child:not(:first-child){flex-grow:4;}
 .nat-row .btn{padding:0 var(--sp-2);font-size:var(--fs-14);}
+.nat-row .btn > span{white-space:nowrap;}
 .nat-row .btn-lg{font-size:var(--fs-16);}
 .filebtn{position:relative;overflow:hidden;text-align:center;}
 .filebtn input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;font-size:0;}
@@ -178,7 +179,7 @@ dialog h3{font-size:var(--fs-20);margin-bottom:var(--sp-2);}
 #first-dlg p{margin-bottom:var(--sp-4);color:var(--text-2);}
 #first-dlg .dlg-btns{flex-direction:column;} #first-dlg .btn{min-height:56px;}
 
-/* ---- v3.18 UI 개선 ---- */
+/* ---- v3.19 UI 개선 ---- */
 body{word-break:keep-all;overflow-wrap:break-word;}
 .fine,.field-help{font-size:.8125rem;}
 .nat-body{background:linear-gradient(var(--bg) 30%,rgba(11,21,19,0)) 0 0/100% 28px no-repeat local,linear-gradient(rgba(11,21,19,0),var(--bg) 70%) 0 100%/100% 28px no-repeat local,linear-gradient(rgba(0,0,0,.6),transparent) 0 0/100% 12px no-repeat scroll,linear-gradient(transparent,rgba(0,0,0,.6)) 0 100%/100% 12px no-repeat scroll;}
@@ -203,7 +204,7 @@ body{word-break:keep-all;overflow-wrap:break-word;}
         <span class="count" id="n-count" aria-label="현재 단계">1/9</span>
         <h2 class="name" id="n-name">간판</h2>
         <span class="badge req" id="n-badge">필수</span>
-        <button class="btn btn-glass btn-icon" id="n-settings" type="button" aria-label="카메라 설정" title="카메라 설정"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></button>
+        <button class="btn btn-glass btn-icon" id="n-settings" type="button" aria-label="카메라 설정" title="카메라 설정"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
       </div>
       <div class="top-tools">
         <button class="btn btn-glass" id="n-back" type="button" hidden>← 앞 장면 다시 찍기</button>
@@ -243,15 +244,14 @@ body{word-break:keep-all;overflow-wrap:break-word;}
         <label id="n-lost-l" class="btn btn-primary btn-lg filebtn" hidden><span>방금 찍은 영상 넣기</span><input type="file" id="n-lost" accept="video/*"></label>
         <div class="nat-row" id="n-mainrow">
           <label id="n-cam-l" class="btn btn-primary btn-lg filebtn"><span><span aria-hidden="true">📷 </span>기본 카메라로 찍기</span><input type="file" id="n-cam" accept="video/*" capture="environment"></label>
-          <button id="n-skip-big" class="btn btn-secondary btn-lg" type="button" hidden>건너뛰기</button>
-        </div>
-        <div class="nat-row">
-          <label id="n-gal-l" class="btn btn-secondary filebtn"><span>찍어 둔 영상 넣기</span><input type="file" id="n-gal" accept="video/*"></label>
+          <label id="n-gal-l" class="btn btn-secondary btn-lg filebtn" title="찍어 둔 영상 넣기"><span>영상 넣기</span><input type="file" id="n-gal" accept="video/*" aria-label="찍어 둔 영상 넣기"></label>
         </div>
       </div>
       <div id="n-foot-review" hidden>
-        <button id="n-next" class="btn btn-primary btn-lg" type="button">다음 장면으로</button>
-        <label id="n-re-l" class="btn btn-secondary btn-lg filebtn"><span>다시 찍기</span><input type="file" id="n-re" accept="video/*" capture="environment"></label>
+        <div class="nat-row">
+          <button id="n-next" class="btn btn-primary btn-lg" type="button">다음 장면으로</button>
+          <label id="n-re-l" class="btn btn-secondary btn-lg filebtn"><span>다시 찍기</span><input type="file" id="n-re" accept="video/*" capture="environment"></label>
+        </div>
       </div>
     </footer>
   </section>
@@ -276,7 +276,7 @@ body{word-break:keep-all;overflow-wrap:break-word;}
       <button id="btn-start-cam" class="btn btn-primary btn-lg" style="width:100%">시작하기</button>
       <button id="btn-start-set" class="btn btn-secondary" style="width:100%" type="button">카메라 설정</button>
       <div class="foot">
-        <div class="ver" id="ver0">식당 촬영 가이드 v3.18</div>
+        <div class="ver" id="ver0">식당 촬영 가이드 v3.19</div>
       </div>
     </div>
   </section>
@@ -302,7 +302,7 @@ body{word-break:keep-all;overflow-wrap:break-word;}
         <p class="fine">찍어 둔 영상이 이 폰에서 모두 지워져요.</p>
       </div>
       <div class="foot">
-        <p class="ver" id="ver">식당 촬영 가이드 v3.18</p>
+        <p class="ver" id="ver">식당 촬영 가이드 v3.19</p>
       </div>
     </div>
     <div class="sum-actions">
@@ -312,8 +312,10 @@ body{word-break:keep-all;overflow-wrap:break-word;}
       <p id="zip-note" class="zip-note" hidden role="status"></p>
       <p id="share-stat" class="fine"></p>
       <input type="file" id="sum-gal" accept="video/*" hidden>
-      <button id="btn-saveall" class="btn btn-primary btn-lg">모두 저장 (zip 1개)</button>
-      <button id="btn-share" class="btn btn-secondary btn-lg">카톡·드라이브로 공유</button>
+      <div class="nat-row">
+        <button id="btn-saveall" class="btn btn-primary btn-lg">모두 저장 (zip 1개)</button>
+        <button id="btn-share" class="btn btn-secondary btn-lg" title="카톡·드라이브로 공유">공유</button>
+      </div>
       <button id="btn-saveeach" class="btn btn-secondary btn-lg" hidden>장면별로 따로 저장</button>
     </div>
   </section>
@@ -360,7 +362,7 @@ body{word-break:keep-all;overflow-wrap:break-word;}
 /* 식당 촬영 가이드 앱 — PWA
  * 스텝 데이터: 9장면 촬영 가이드 steps.json
  * 흐름: 장면 안내(예시 영상·요령) → 「기본 카메라로 찍기」 또는 「찍어 둔 영상 넣기」 → 자동 저장 → 다음 장면 → 마지막 화면에서 저장·공유
- * v3.18: 앱 안 카메라 녹화 기능 삭제. 이 앱은 카메라 권한을 묻지 않는다.
+ * v3.19: 앱 안 카메라 녹화 기능 삭제. 이 앱은 카메라 권한을 묻지 않는다.
  */
 let STEPS = [];
 let idx = 0;
@@ -608,7 +610,7 @@ function showSummary(){
   prepShare();
 }
 
-const APP_VER = "v3.18";
+const APP_VER = "v3.19";
 
 /* ---- zip 만들기: 무압축(STORE), 외부 라이브러리·인터넷 없이 동작 ---- */
 const CRC_T = (()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = (c&1) ? (0xEDB88320^(c>>>1)) : (c>>>1); t[n]=c>>>0; } return t; })();
@@ -725,7 +727,7 @@ function shareBatches(vf){
 let _share = {mode:"none", batches:[], idx:0};
 function shareLabel(){
   const n = _share.batches.length, btn = $("btn-share");
-  btn.textContent = n > 1 ? `카톡·드라이브로 공유 (${_share.idx + 1}/${n}묶음)` : "카톡·드라이브로 공유";
+  btn.textContent = n > 1 ? `공유 (${_share.idx + 1}/${n})` : "공유";
 }
 const ZIP_WARN = 400 * 1048576;
 let _eachI = 0;
@@ -945,8 +947,7 @@ function renderNative(msg, o){
   $("n-avoid").innerHTML = `<b>이건 피하세요</b> — ${s.피하세요}`;
   const n = s.최소길이초 || 7;
   $("n-hint").innerHTML = `카메라가 열리면 <b>동영상</b>으로 ${n}초쯤 찍고 ✓(확인)을 누르세요. 세로로 찍어요.`;
-  $("n-skip").hidden = !s.필수; $("n-skip-big").hidden = !!s.필수;
-  setMsg(msg, o.msgCls);
+    setMsg(msg, o.msgCls);
   const lost = !!o.lost;
   $("n-lost-l").hidden = !lost; $("n-gal-l").hidden = lost;
   $("n-cam-l").className = "btn btn-lg filebtn " + (lost ? "btn-secondary" : "btn-primary");
@@ -956,7 +957,7 @@ function renderNative(msg, o){
 function showGuide(){
   stopAuto(); prevStop();
   $("n-guide").hidden = false; $("n-review").hidden = true; $("n-foot-guide").hidden = false; $("n-foot-review").hidden = true;
-  $("n-skip").hidden = !STEPS[idx].필수;
+  $("n-skip").hidden = false;
   nvidLoad();
 }
 function clipWarns(c, s){
@@ -1061,7 +1062,6 @@ async function onNativeInput(inp){
   $("n-next").addEventListener("click", nNext);
   $("n-vid").addEventListener("click", (e)=>{ const v = e.currentTarget; if (v.paused){ const p = v.play(); if (p && p.catch) p.catch(()=>{}); } else v.pause(); });
   $("n-skip").addEventListener("click", doSkip);
-  $("n-skip-big").addEventListener("click", doSkip);
   $("n-back").addEventListener("click", ()=>{
     stopAuto(); if (backFrom === null) backFrom = idx; idx = Math.max(0, idx - 1);
     const had = clips[idx] && clips[idx].blob && !clips[idx].skipped;
