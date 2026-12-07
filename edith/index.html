@@ -156,6 +156,27 @@ async function finish(){
   if (standby && res.ok) setTimeout(()=>{ if(standby) start(); }, 2500);
 }
 
+/* 12/8: 안드로이드 크롬 continuous 모드는 다음 결과에 앞 결과를 다시 담아 보내 단어가 두 번씩 붙었다.
+   앞 글을 포함한 결과면 바꿔 끼우고, 겹치는 부분은 한 번만 붙이며, 같은 말이 통째로 두 번이면 하나로 줄인다. */
+function mergeTr(acc, t){
+  const a = acc.trim(), b = (t||'').trim();
+  if (!b) return a; if (!a) return dedupe(b);
+  const na = a.replace(/\s+/g,''), nb = b.replace(/\s+/g,'');
+  if (nb.startsWith(na)) return dedupe(b);
+  if (na.endsWith(nb) || na.includes(nb)) return a;
+  const aw = a.split(/\s+/), bw = b.split(/\s+/);
+  for (let k=Math.min(aw.length,bw.length); k>0; k--){
+    if (aw.slice(-k).join(' ') === bw.slice(0,k).join(' ')) return dedupe(aw.concat(bw.slice(k)).join(' '));
+  }
+  return dedupe(a + ' ' + b);
+}
+function dedupe(s){
+  let w = s.trim().split(/\s+/);
+  const out = []; for (const x of w){ if (out[out.length-1] !== x) out.push(x); }   // 같은 단어 연속 반복 제거
+  w = out; const n = w.length;
+  if (n % 2 === 0 && n >= 2 && w.slice(0,n/2).join(' ') === w.slice(n/2).join(' ')) w = w.slice(0,n/2);   // 문장 통째 두 번
+  return w.join(' ');
+}
 function start(){
   if (!SR){ setState('이 브라우저는 음성 인식을 지원하지 않습니다(안드로이드 크롬 필요)',''); return; }
   if (!KEY){ openSet(); return; }
@@ -163,7 +184,7 @@ function start(){
   rec = new SR(); rec.lang='ko-KR'; rec.interimResults=true; rec.continuous=true; rec.maxAlternatives=1;
   rec.onstart = ()=>{ mode='listening'; setState(standby?'대기 중 - 「헤이 이디스」라고 말하세요':'듣는 중...','on'); showText('말씀하세요',true); };
   rec.onresult = ev=>{
-    let s=''; for (let i=0;i<ev.results.length;i++) s += ev.results[i][0].transcript;
+    let s=''; for (let i=0;i<ev.results.length;i++) s = mergeTr(s, ev.results[i][0].transcript);
     buf = s; const m = WAKE_ANY.exec(s);
     if (standby){ if (m){ wakeHeard=true; showText(s.slice(m.index)); setState('듣는 중...','on'); resetTimer(); } }
     else { showText(s); resetTimer(); }
