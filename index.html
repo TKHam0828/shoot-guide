@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1fae8a">
 <meta name="robots" content="noindex, nofollow">
-<meta name="app-version" content="v3.20">
+<meta name="app-version" content="v3.21">
 <meta name="description" content="식당 촬영 가이드 - 단계별 예시를 보며 그대로 찍고 저장하는 앱">
 <title>식당 촬영 가이드</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -179,7 +179,7 @@ dialog h3{font-size:var(--fs-20);margin-bottom:var(--sp-2);}
 #first-dlg p{margin-bottom:var(--sp-4);color:var(--text-2);}
 #first-dlg .dlg-btns{flex-direction:column;} #first-dlg .btn{min-height:56px;}
 
-/* ---- v3.20 UI 개선 ---- */
+/* ---- v3.21 UI 개선 ---- */
 body{word-break:keep-all;overflow-wrap:break-word;}
 .fine,.field-help{font-size:.8125rem;}
 .nat-body{background:linear-gradient(var(--bg) 30%,rgba(11,21,19,0)) 0 0/100% 28px no-repeat local,linear-gradient(rgba(11,21,19,0),var(--bg) 70%) 0 100%/100% 28px no-repeat local,linear-gradient(rgba(0,0,0,.6),transparent) 0 0/100% 12px no-repeat scroll,linear-gradient(transparent,rgba(0,0,0,.6)) 0 100%/100% 12px no-repeat scroll;}
@@ -192,6 +192,8 @@ body{word-break:keep-all;overflow-wrap:break-word;}
 @media (prefers-reduced-motion:reduce){ #n-auto-bar{display:none;} }
 #n-vid:focus-visible{outline:3px solid #fff;outline-offset:2px;}
 #sum-title:focus,#sum-title:focus-visible{outline:none;box-shadow:none;}
+.rep-pre{margin:0 0 var(--sp-2);font-size:.8125rem;line-height:1.5;white-space:pre-wrap;word-break:break-all;max-height:28vh;overflow:auto;background:var(--surface-2);border-radius:var(--r-s);padding:var(--sp-2);text-align:start;}
+#rep-box{font-size:var(--fs-14);}
 </style>
 </head>
 <body>
@@ -276,7 +278,7 @@ body{word-break:keep-all;overflow-wrap:break-word;}
       <button id="btn-start-cam" class="btn btn-primary btn-lg" style="width:100%">시작하기</button>
       <button id="btn-start-set" class="btn btn-secondary" style="width:100%" type="button">카메라 설정</button>
       <div class="foot">
-        <div class="ver" id="ver0">식당 촬영 가이드 v3.20</div>
+        <div class="ver" id="ver0">식당 촬영 가이드 v3.21</div>
       </div>
     </div>
   </section>
@@ -302,7 +304,7 @@ body{word-break:keep-all;overflow-wrap:break-word;}
         <p class="fine">찍어 둔 영상이 이 폰에서 모두 지워져요.</p>
       </div>
       <div class="foot">
-        <p class="ver" id="ver">식당 촬영 가이드 v3.20</p>
+        <p class="ver" id="ver">식당 촬영 가이드 v3.21</p>
       </div>
     </div>
     <div class="sum-actions">
@@ -325,6 +327,10 @@ body{word-break:keep-all;overflow-wrap:break-word;}
   <dialog id="mode-dlg" aria-labelledby="mode-title">
     <h3 id="mode-title">카메라 설정</h3>
     <p class="fine">손떨림 보정·밝기 보정·기기 최고 화질은 휴대폰 카메라가 알아서 처리해요. 따로 설정하지 않아도 돼요.</p>
+    <details class="nat-help" id="rep-box"><summary>문제 신고용 정보</summary>
+      <pre id="rep-pre" class="rep-pre"></pre>
+      <button id="rep-copy" class="btn btn-secondary" type="button">복사하기</button>
+    </details>
     <div class="dlg-btns">
       <button type="button" id="mode-reset" class="btn btn-danger-outline">처음부터 다시</button>
       <button type="button" id="mode-home" class="btn btn-secondary">처음 화면</button>
@@ -362,7 +368,7 @@ body{word-break:keep-all;overflow-wrap:break-word;}
 /* 식당 촬영 가이드 앱 — PWA
  * 스텝 데이터: 9장면 촬영 가이드 steps.json
  * 흐름: 장면 안내(예시 영상·요령) → 「촬영하기」 또는 「찍어 둔 영상 넣기」 → 자동 저장 → 다음 장면 → 마지막 화면에서 저장·공유
- * v3.20: 앱 안 카메라 녹화 기능 삭제. 이 앱은 카메라 권한을 묻지 않는다.
+ * v3.21: 앱 안 카메라 녹화 기능 삭제. 이 앱은 카메라 권한을 묻지 않는다.
  */
 let STEPS = [];
 let idx = 0;
@@ -545,8 +551,8 @@ function loadSteps(){ STEPS = STEPS_DATA.steps; }
  * 화면이 숨겨지면(기본 카메라 앱으로 넘어갈 때 포함) 예시·미리보기 영상을 멈추고, 돌아오면 예시 영상을 다시 건다. */
 let phase = "start";          // start | native | summary
 function onHidden(){ nvidStop(); try{ $("n-prev").pause(); }catch(e){} }
-function onVisible(){ if (phase === "native") nvidLoad(); }
-document.addEventListener("visibilitychange", ()=>{ document.hidden ? onHidden() : onVisible(); });
+function onVisible(){ if (phase === "native"){ nvidLoad(); setTimeout(pollInputs, 600); setTimeout(pollInputs, 2500); } }
+document.addEventListener("visibilitychange", ()=>{ dlog(document.hidden ? "화면 숨김" : "화면 복귀"); document.hidden ? onHidden() : onVisible(); });
 window.addEventListener("pagehide", onHidden);
 /* 설치형 앱이 뒤로 갈 때 visibilitychange 가 늦거나 안 오는 기기 대비: 창 포커스를 잃고 0.8초 뒤에도 포커스가 없으면 멈춤 */
 window.addEventListener("blur", ()=>{ setTimeout(()=>{ if (!document.hasFocus()) onHidden(); }, 800); });
@@ -610,7 +616,7 @@ function showSummary(){
   prepShare();
 }
 
-const APP_VER = "v3.20";
+const APP_VER = "v3.21";
 
 /* ---- zip 만들기: 무압축(STORE), 외부 라이브러리·인터넷 없이 동작 ---- */
 const CRC_T = (()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = (c&1) ? (0xEDB88320^(c>>>1)) : (c>>>1); t[n]=c>>>0; } return t; })();
@@ -836,6 +842,8 @@ async function restoreProgress(){
   try{ cur = JSON.parse(lsGet(CUR_KEY) || "null"); pend = JSON.parse(lsGet(PEND_KEY) || "null"); }catch(e){}
   const fresh = (o, h)=>o && typeof o.idx === "number" && o.idx >= 0 && o.idx < STEPS.length && (Date.now() - o.t) < h * 3600000;
   const p = fresh(pend, 6) ? pend : null, c = fresh(cur, 12) ? cur : null;
+  let nav = "?"; try{ nav = performance.getEntriesByType("navigation")[0].type; }catch(e){}
+  dlog(`앱 열림(${nav}) ${p ? "촬영 중이던 " + (p.idx+1) + "번으로 복귀" : (c ? "마지막 화면 " + (c.idx+1) + "번으로 복귀" : "처음/이어 찍기")} · 보관된 영상 ${recs.filter(r=>!r.skipped).length}개`);
   if (p || c){
     idx = (p || c).idx; clearPending();
     showNative(p ? LOST_MSG : null, {lost: !!p, noCard: !!p});
@@ -880,6 +888,8 @@ loadShop();
 /* ===== v3.14 기본 카메라 방식 =====
  * 장면 안내(예시 영상·팁) → 「촬영하기」(기본 카메라, input capture) → 돌아오면 자동 저장 → 2초 뒤 자동으로 다음 장면.
  * 원본 파일을 그대로 저장한다(재인코딩·압축 없음). 사진·너무 짧음·가로 영상이면 자동으로 넘어가지 않는다. */
+const LOG_KEY = "shootguide_log";
+function dlog(m){ try{ const a = JSON.parse(lsGet(LOG_KEY) || "[]"); a.push(new Date().toTimeString().slice(0, 8) + " " + m); lsSet(LOG_KEY, JSON.stringify(a.slice(-40))); }catch(e){} }
 const PEND_KEY = "shootguide_pending", CUR_KEY = "shootguide_cur", FIRST_KEY = "shootguide_firstcard";
 let galTarget = null, nUrl = null, nTimer = 0, backFrom = null;
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -954,8 +964,15 @@ function renderNative(msg, o){
   const c = clips[idx];
   if (c && c.blob && !c.skipped && !o.forceGuide) showReview(c, !!o.auto); else showGuide();
 }
+function setFoot(on){ document.querySelector(".nat-foot").hidden = !on; }
+/* 영상을 받는 동안(읽기·보관) 장면 안내 화면에 그대로 머물러 「아무 일도 안 일어난 것」처럼 보이지 않게, 바로 이 화면을 띄운다 */
+function showSaving(){
+  stopAuto(); prevStop(); nvidStop();
+  $("n-guide").hidden = true; $("n-review").hidden = false; $("n-foot-guide").hidden = true; $("n-foot-review").hidden = true; setFoot(false); $("n-skip").hidden = true;
+  $("n-prev").hidden = true; $("n-rtitle").textContent = "영상을 받는 중이에요…"; $("n-info").textContent = "잠시만 기다려 주세요. 영상이 길수록 조금 더 걸려요."; $("n-warns").innerHTML = ""; setMsg(null);
+}
 function showGuide(){
-  stopAuto(); prevStop();
+  stopAuto(); prevStop(); setFoot(true); $("n-prev").hidden = false;
   $("n-guide").hidden = false; $("n-review").hidden = true; $("n-foot-guide").hidden = false; $("n-foot-review").hidden = true;
   $("n-skip").hidden = false;
   nvidLoad();
@@ -970,7 +987,7 @@ function clipWarns(c, s){
 }
 function showReview(c, auto){
   const s = STEPS[idx], w = clipWarns(c, s), problem = w.some(x=>x.bad);
-  nvidStop(); prevStop();
+  nvidStop(); prevStop(); setFoot(true); $("n-prev").hidden = false;
   $("n-guide").hidden = true; $("n-review").hidden = false; $("n-foot-guide").hidden = true; $("n-foot-review").hidden = false; $("n-skip").hidden = true;
   $("n-rtitle").textContent = problem ? "확인이 필요해요" : `✓ ${idx+1}번 ${s.항목명} 저장됐어요`;
   $("n-info").textContent = [c.sec ? c.sec + "초" : "길이 모름", (c.blob.size/1048576).toFixed(1) + "MB", c.how].filter(Boolean).join(" · ");
@@ -1028,20 +1045,24 @@ async function ingestFile(f, how, i){
   const at = (how === "갤러리" && f.lastModified) ? f.lastModified : Date.now();
   const rec = {blob, name:fileNameFor(STEPS[i], k.mime), skipped:false, sec, at, how, orig:f.name || "", size:blob.size, w:meta.ok ? meta.w : 0, h:meta.ok ? meta.h : 0, metaOk:meta.ok};
   clips[i] = rec; _zipCache = null;
-  const ok = await dbPut(Object.assign({idx:i, shop:shopName(), day:todayStr()}, rec));
-  if (!ok) toast("이 폰에 임시 저장을 못 했어요. 이어 찍기가 안 될 수 있어요. 마지막에 꼭 「모두 저장」을 눌러 주세요", 4500);
-  return {ok:true, rec};
+  /* v3.21: 확인 화면은 이 폰에 보관이 끝나길 기다리지 않고 바로 띄운다(큰 영상은 보관에 수십 초 걸릴 수 있다). 보관 결과는 saved 로 따로 알린다 */
+  const saved = dbPut(Object.assign({idx:i, shop:shopName(), day:todayStr()}, rec)).then(ok=>{
+    if (!ok) toast("이 폰에 임시 저장을 못 했어요. 이어 찍기가 안 될 수 있어요. 마지막에 꼭 「모두 저장」을 눌러 주세요", 4500);
+    return ok;
+  });
+  return {ok:true, rec, saved};
 }
 async function onNativeInput(inp){
   const f = inp.files && inp.files[0], how = (inp.id === "n-gal" || inp.id === "n-lost") ? "갤러리" : "기본카메라";
   inp.value = ""; clearPending();
   if (!f) return;
-  stopAuto(); toast("영상을 받는 중이에요…", 8000);
-  const at = idx;   // v3.17: 받는 동안 장면이 바뀌어도 이 영상은 찍은 장면에 들어간다
+  const at = idx, t0 = Date.now();   // v3.17: 받는 동안 장면이 바뀌어도 이 영상은 찍은 장면에 들어간다
+  dlog(`받음 ${at+1}번 ${inp.id} ${(f.size/1048576).toFixed(1)}MB ${f.type || "?"} ${f.name || ""}`);
+  showSaving();
   let r;
   try{ r = await ingestFile(f, how, at); }
   catch(e){ r = clips[at] && clips[at].blob ? {ok:true, rec:clips[at]} : {ok:false, why:"error"}; }   // 읽다 실패해도 이미 담긴 영상이 있으면 확인 화면으로
-  $("toast").classList.remove("show");
+  dlog(`읽기 끝 ${at+1}번 ${r.ok ? "성공" : "실패(" + r.why + ")"} ${Date.now() - t0}ms`);
   if (idx !== at){ idx = at; }
   if (!r.ok){
     if (r.why === "error"){ renderNative("영상을 받다가 오류가 났어요. 「방금 찍은 영상 넣기」로 다시 골라 주세요.", {lost:true}); return; }
@@ -1049,14 +1070,31 @@ async function onNativeInput(inp){
     return;
   }
   renderNative(null, {auto:true});
+  dlog(`확인 화면 ${at+1}번`);
+  if (r.saved) r.saved.then(ok=>dlog(`보관 ${at+1}번 ${ok ? "성공" : "실패"} ${Date.now() - t0}ms`));
+}
+/* 카메라 앱에서 돌아왔는데 change 이벤트가 안 온 기기 대비: 돌아올 때 입력 칸에 파일이 남아 있으면 똑같이 처리한다 */
+function pollInputs(){ ["n-cam", "n-re", "n-gal", "n-lost"].forEach(id=>{ const inp = $(id); if (phase === "native" && inp.files && inp.files.length) onNativeInput(inp); }); }
+function reportInfo(){
+  const per = STEPS.map((s, i)=>{ const c = clips[i]; return two(s.번호) + " " + (c ? (c.skipped ? "건너뜀" : [c.how, (c.sec || 0) + "초", c.blob ? (c.blob.size/1048576).toFixed(1) + "MB" : ""].join(" ")) : "-"); }).join(" | ");
+  let log = []; try{ log = JSON.parse(lsGet(LOG_KEY) || "[]"); }catch(e){}
+  return ["버전 " + APP_VER + " · 화면 " + phase + " · 장면 " + (idx+1) + "/" + STEPS.length, "기기 " + (navigator.userAgent || "").slice(0, 110),
+    "장면별: " + per, "촬영 대기표시 " + (lsGet(PEND_KEY) || "없음") + " · 마지막 위치 " + (lsGet(CUR_KEY) || "없음"), "기록(오래된 것부터):"].concat(log).join("\n");
 }
 (function nativeUI(){
+  $("rep-box").addEventListener("toggle", ()=>{ if ($("rep-box").open) $("rep-pre").textContent = reportInfo(); });
+  $("rep-copy").addEventListener("click", async ()=>{
+    const tx = reportInfo(); $("rep-pre").textContent = tx;
+    try{ await navigator.clipboard.writeText(tx); toast("복사했어요. 메시지에 붙여 넣어 보내 주세요"); }
+    catch(e){ const r = document.createRange(); r.selectNodeContents($("rep-pre")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast("글자를 길게 눌러 복사해 주세요"); }
+  });
   ["n-cam", "n-re", "n-gal", "n-lost"].forEach(id=>{
     const inp = $(id);
     inp.addEventListener("change", ()=>onNativeInput(inp));
+    inp.addEventListener("input", ()=>onNativeInput(inp));   // change 만 안 오는 브라우저 대비. 처리 직후 값을 비우므로 둘 다 와도 한 번만 처리된다
     if (id === "n-cam" || id === "n-re"){
-      inp.addEventListener("click", ()=>{ stopAuto(); setPending(); });
-      inp.addEventListener("cancel", clearPending);
+      inp.addEventListener("click", ()=>{ stopAuto(); setPending(); dlog(`카메라 열기 ${idx+1}번`); });
+      inp.addEventListener("cancel", ()=>{ clearPending(); dlog(`카메라 취소 ${idx+1}번`); });
     }
   });
   $("n-next").addEventListener("click", nNext);
@@ -1089,7 +1127,7 @@ async function onNativeInput(inp){
     toast("영상을 받는 중이에요…", 8000);
     const r = await ingestFile(f, "갤러리", i);
     if (!r.ok){ toast(r.why === "photo" ? "사진이 아니라 동영상을 골라 주세요" : "동영상 파일이 아니에요", 3500); return; }
-    toast("넣었어요"); showSummary();
+    await r.saved; toast("넣었어요"); showSummary();
   });
   $("btn-saveeach").addEventListener("click", saveEach);
 })();
