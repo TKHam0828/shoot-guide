@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1fae8a">
 <meta name="robots" content="noindex, nofollow">
-<meta name="app-version" content="v3.21">
+<meta name="app-version" content="v3.22">
 <meta name="description" content="식당 촬영 가이드 - 단계별 예시를 보며 그대로 찍고 저장하는 앱">
 <title>식당 촬영 가이드</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -278,7 +278,7 @@ body{word-break:keep-all;overflow-wrap:break-word;}
       <button id="btn-start-cam" class="btn btn-primary btn-lg" style="width:100%">시작하기</button>
       <button id="btn-start-set" class="btn btn-secondary" style="width:100%" type="button">카메라 설정</button>
       <div class="foot">
-        <div class="ver" id="ver0">식당 촬영 가이드 v3.21</div>
+        <div class="ver" id="ver0">식당 촬영 가이드 v3.22</div>
       </div>
     </div>
   </section>
@@ -304,7 +304,7 @@ body{word-break:keep-all;overflow-wrap:break-word;}
         <p class="fine">찍어 둔 영상이 이 폰에서 모두 지워져요.</p>
       </div>
       <div class="foot">
-        <p class="ver" id="ver">식당 촬영 가이드 v3.21</p>
+        <p class="ver" id="ver">식당 촬영 가이드 v3.22</p>
       </div>
     </div>
     <div class="sum-actions">
@@ -616,7 +616,7 @@ function showSummary(){
   prepShare();
 }
 
-const APP_VER = "v3.21";
+const APP_VER = "v3.22";
 
 /* ---- zip 만들기: 무압축(STORE), 외부 라이브러리·인터넷 없이 동작 ---- */
 const CRC_T = (()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = (c&1) ? (0xEDB88320^(c>>>1)) : (c>>>1); t[n]=c>>>0; } return t; })();
@@ -666,7 +666,8 @@ function buildList(es, shop, day){
   const head = [`가게명: ${shop}`, `촬영일: ${ymd}`, `총 개수: ${es.length}개 (전체 ${STEPS.length}단계)`, `파일명 규칙: 번호_장면이름_가게명_날짜 — 번호는 단계 고정, 건너뛴 번호는 비어 있음`, ""];
   const lines = rows.map(r=>`${r.번호} | ${r.장면} | ${r.설명} | ${r.상태==="촬영됨" ? r.길이초+"초 | "+r.촬영시각 : r.상태} | ${r.파일명||"-"}${r.촬영방식 ? " | " + r.촬영방식 + " | " + r.크기MB + "MB" : ""}`);
   const txt = "\uFEFF" + head.concat(lines).join("\r\n") + "\r\n";
-  const json = JSON.stringify({가게명:shop, 촬영일:ymd, 총개수:es.length, 단계수:STEPS.length, 클립:rows}, null, 2);
+  const files = rows.filter(r=>r.상태==="촬영됨").map(r=>({번호:r.번호, 장면:r.장면, 파일명:r.파일명, 바이트:r.크기바이트, 길이초:r.길이초, 촬영시각:r.촬영시각}));
+  const json = JSON.stringify({종류:"촬영가이드목록", 버전:APP_VER, 가게명:shop, 촬영일:ymd, 총개수:es.length, 단계수:STEPS.length, 파일:files, 클립:rows}, null, 2);
   return {txt, json};
 }
 let _zipCache = null, _stamp = null;
@@ -730,7 +731,17 @@ function shareBatches(vf){
   if (cur.length) out.push(cur);
   return out;
 }
-let _share = {mode:"none", batches:[], idx:0};
+let _share = {mode:"none", batches:[], idx:0, listMode:"none"};
+/* v3.22: 공유하면 드라이브가 파일 이름을 share123…mp4 로 바꾼다. 그래서 목록(이름·바이트 크기)을 함께 넘기고, PC 소스복원.py 가 바이트 크기로 원래 이름을 되살린다 */
+function listShareFiles(es, batches){
+  const L = buildList(es, shopName(), dayOfClips());
+  const cands = [
+    [new File([L.json], "00_촬영목록.json", {type:"application/json"}), "json"],
+    [new File([L.json], "00_촬영목록.txt", {type:"text/plain"}), "txt"]
+  ];
+  for (const [f, mode] of cands){ if (batches.length && canShareFiles(batches[0].concat([f]))) return {file:f, mode}; }
+  return {file:null, mode:"none"};
+}
 function shareLabel(){
   const n = _share.batches.length, btn = $("btn-share");
   btn.textContent = n > 1 ? `공유 (${_share.idx + 1}/${n})` : "공유";
@@ -768,11 +779,13 @@ async function prepShare(){
   }
   const batches = shareBatches(small), smb = (small.reduce((a,f)=>a + f.size, 0)/1048576).toFixed(0);
   if (small.length && canShareFiles(batches[0])){
-    _share = {mode:"videos", batches, idx:0}; btn.hidden = false; shareLabel();
+    const lf = listShareFiles(es, batches);
+    _share = {mode:"videos", batches:lf.file ? batches.map(b=>b.concat([lf.file])) : batches, idx:0, listMode:lf.mode}; btn.hidden = false; shareLabel();
     st.textContent = (batches.length === 1
       ? `영상 ${small.length}개(${smb}MB)를 한 번에 공유할 수 있어요. 공유창에서 카카오톡·드라이브를 고르세요.`
       : `영상이 커서(${smb}MB) ${batches.length}묶음으로 나눠 공유해요. 공유 버튼을 ${batches.length}번 누르세요.`)
-      + (big.length ? ` 큰 파일 ${big.length}개는 빼고 나머지만 공유돼요.` : "");
+      + (big.length ? ` 큰 파일 ${big.length}개는 빼고 나머지만 공유돼요.` : "")
+      + (lf.mode === "none" ? " 이 브라우저는 촬영목록 파일을 함께 못 보내요. 드라이브에서 이름이 바뀌면 「모두 저장 (zip 1개)」를 쓰세요." : " 촬영목록 파일(00_촬영목록)도 함께 넘어가요. 드라이브에서 영상 이름이 바뀌어도 이 목록으로 되살릴 수 있어요.");
   } else {
     btn.hidden = true;
     st.textContent = (big.length && !small.length ? "영상이 모두 커서 공유창으로는 보낼 수 없어요. " : "이 브라우저는 파일 공유를 막고 있어요. ") + SHARE_TIP;
