@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<script>
+var TO = /[?&]to=column/.test(location.search) ? "column" : "master";
+var LBL = TO==="column" ? "이디스-칼럼" : "이디스-마스터";
+document.write('<link rel="manifest" href="manifest-'+TO+'.webmanifest"><link rel="apple-touch-icon" href="icon-'+TO+'-192.png"><link rel="icon" href="icon-'+TO+'-192.png"><title>'+LBL+'</title>');
+</script>
+
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#111827;color:#f9fafb;font-family:Pretendard,"Noto Sans KR",system-ui,sans-serif}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 0}
+h1{font-size:20px;margin:0}
+.ic{background:none;border:0;color:#9ca3af;font-size:15px;padding:8px}
+#state{text-align:center;font-size:18px;color:#9ca3af;min-height:28px;margin-top:4px}
+#text{flex:1;margin:12px 0;padding:16px;background:#1f2937;border-radius:16px;font-size:24px;line-height:1.5;overflow:auto;word-break:keep-all;white-space:pre-wrap}
+#text.ph{color:#6b7280}
+#mic{width:168px;height:168px;border-radius:50%;border:0;margin:6px auto;display:block;font-size:20px;font-weight:700;background:var(--c,#2563eb);color:#fff}
+#sess{display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;color:#9ca3af;padding:6px}
+#dot{width:14px;height:14px;border-radius:50%;background:#6b7280}
+#dot.g{background:#22c55e}#dot.y{background:#eab308}
+#stg{display:flex;justify-content:center;gap:14px;font-size:14px;color:#6b7280;min-height:22px}
+#stg .d{color:#22c55e}#stg .w{color:#fbbf24}
+#mic.on{background:#dc2626;animation:p 1.2s infinite}
+#mic.ok{background:#16a34a}
+@keyframes p{50%{box-shadow:0 0 0 22px rgba(220,38,38,.18)}}
+.row{display:flex;gap:10px;margin:10px 0}
+.row button{flex:1;padding:16px;font-size:17px;border:0;border-radius:12px;background:#374151;color:#fff}
+.row button.act{background:#7c3aed}
+#note{font-size:12px;color:#6b7280;line-height:1.5;margin-bottom:10px}
+#set{display:none;position:fixed;inset:0;background:#111827;padding:20px;z-index:5}
+#set input{width:100%;padding:14px;font-size:16px;border-radius:10px;border:1px solid #4b5563;background:#1f2937;color:#fff;margin:10px 0}
+#set button{padding:14px 20px;font-size:16px;border:0;border-radius:10px;background:#2563eb;color:#fff;margin-right:8px}
+#set p{color:#9ca3af;font-size:14px;line-height:1.6}
+</style>
+</head>
+<body>
+<header><h1 id="ttl">이디스</h1><button class="ic" id="gear">설정</button></header>
+<div id="sess"><span id="dot"></span><span id="sesst">상태 확인 중</span></div>
+<div id="state">준비 중</div>
+<div id="text" class="ph">말씀하세요</div>
+<div id="stg"></div>
+<button id="mic">탭해서 말하기</button>
+<div class="row"><button id="cancel">취소</button><button id="standby">대기 모드 꺼짐</button></div>
+<div id="note">앱을 열면 바로 듣습니다. 말을 멈추고 1.5초 뒤 자동 전송됩니다. 대기 모드는 화면을 켜 둔 채 앱이 앞에 있을 때만 「헤이 이디스」를 듣습니다(화면을 끄거나 다른 앱으로 가면 안드로이드가 마이크를 끊고 배터리도 더 씁니다).</div>
+
+<div id="set">
+<h2>처음 한 번만 설정</h2>
+<p>PC의 폰설정값.txt에 적힌 「음성 채널」 값을 아래에 붙여 넣고 저장하세요. 이 폰에만 저장되며 앱 코드에는 들어 있지 않습니다.</p>
+<input id="kin" placeholder="음성 채널 값" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button id="ksave">저장</button><button id="kclose" style="background:#374151">닫기</button>
+</div>
+
+<script>
+const SERVER = 'https://ntfy.sh';
+const PREFIX = '[앱] ';
+const SILENCE_MS = 1500;
+const WAKE = /^\s*(헤이|hey|해이)?\s*(이디스|에디스|edith|자비스|jarvis|클로드|claude)\s*[,.:!]?\s*/i;
+const WAKE_ANY = /(헤이|hey|해이)\s*(이디스|에디스|edith|자비스|jarvis|클로드|claude)|(이디스|에디스|자비스|클로드)/i;
+const $ = id => document.getElementById(id);
+
+// ---- 채널 키 저장 (#k=... 로 한 번 열면 저장 후 주소창에서 지움)
+function readKey(){
+  const m = /[#&]k=([^&]+)/.exec(location.hash);
+  if (m){ try{ localStorage.setItem('edith_k', decodeURIComponent(m[1]).trim()); }catch(e){} history.replaceState(null,'',location.pathname+location.search); }
+  return localStorage.getItem('edith_k') || '';
+}
+let KEY = readKey();
+
+// ---- 전송 (테스트에서 직접 호출 가능)
+async function sendText(raw){
+  let t = (raw||'').trim().replace(WAKE,'').trim();
+  if (!t) return {ok:false, why:'빈 문장'};
+  if (!KEY){ openSet(); return {ok:false, why:'키 없음'}; }
+  try{
+    const mid = rid();
+    const r = await fetch(SERVER+'/'+encodeURIComponent(KEY), {method:'POST', body: '[앱:'+TO+':'+mid+'] '+t});
+    if (!r.ok) throw new Error('HTTP '+r.status);
+    buzz([60]); track(mid); return {ok:true, text:t, id:mid};
+  }catch(e){ buzz([200,100,200]); return {ok:false, why:String(e.message||e)}; }
+}
+function rid(){ const a='0123456789abcdef'; let s=''; for(let i=0;i<8;i++) s+=a[Math.floor(Math.random()*16)]; return s; }
+const J = async (path)=>{ const r = await fetch(SERVER+'/'+encodeURIComponent(KEY)+path); const tx = await r.text();
+  return tx.split('\n').filter(Boolean).map(l=>{try{return JSON.parse(l);}catch(e){return null;}}).filter(m=>m&&m.event==='message')
+    .map(m=>{try{return JSON.parse(m.message);}catch(e){return null;}}).filter(Boolean); };
+
+// ---- 세션 상태(PC 하트비트): 열릴 때 [핑]으로 즉시 상태 요청
+function showSess(s){
+  const dot=$('dot'), tx=$('sesst'), name = TO==='column'?'칼럼 세션':'마스터 세션';
+  if (!s){ dot.className=''; tx.textContent='PC 꺼짐 (응답 없음)'; return; }
+  const v = TO==='column' ? s.column : s.master;
+  if (v===true){ dot.className='g'; tx.textContent=name+' 켜짐'; }
+  else if (v===null || v===undefined){ dot.className='y'; tx.textContent=name+' 확인 불가 (보내면 마스터가 전달)'; }
+  else { dot.className=''; tx.textContent=name+' 꺼짐/오래됨 - PC는 켜져 있음'; }
+}
+async function checkSess(){
+  if (!KEY) return; const mid = rid();
+  try{
+    await fetch(SERVER+'/'+encodeURIComponent(KEY), {method:'POST', body:'[핑:'+mid+']'});
+    for (let i=0;i<6;i++){
+      await new Promise(r=>setTimeout(r,1500));
+      const ms = await J('-st/json?poll=1&since=1m'.replace('/json','/json'));
+      const hit = ms.filter(m=>m.re===mid).pop(); if (hit){ showSess(hit); return; }
+    }
+    showSess(null);
+  }catch(e){ $('sesst').textContent='상태 확인 실패(인터넷)'; }
+}
+
+// ---- 보낸 뒤 3단계 확인
+async function track(mid){
+  const col = TO==='column', seen={};
+  const draw = ()=>{
+    const it=[['pc','PC 접수'],['read','마스터가 읽음']].concat(col?[['delivered','칼럼에 전달됨']]:[]);
+    $('stg').innerHTML = it.map(([k,n])=>'<span class="'+(seen[k]?'d':'')+'">'+(seen[k]?'✔ ':'○ ')+n+'</span>').join('');
+  };
+  draw(); const t0=Date.now(); const last = col?'delivered':'read';
+  while (Date.now()-t0 < 60000){
+    await new Promise(r=>setTimeout(r,2000));
+    try{ (await J('-rp/json?poll=1&since=3m')).filter(m=>m.id===mid).forEach(m=>{ seen[m.stage]=1; }); }catch(e){}
+    draw(); if (seen[last]) { buzz([40,60,40]); return; }
+    if (seen.confirm && !seen.pc){ $('stg').insertAdjacentHTML('beforeend','<span class="w">폰 알림에서 [보내기]를 눌러 주세요</span>'); }
+  }
+  $('stg').innerHTML += '<span class="w">'+(!seen.pc?'PC가 받지 못했습니다(꺼져 있음?)':'세션이 응답하지 않습니다(꺼져 있거나 바쁨)')+'</span>';
+}
+function buzz(p){ try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} }
+
+// ---- 화면
+let mode = 'idle';  // idle | listening | sent | err
+function setState(s, cls){ $('state').textContent = s; $('mic').className = cls||''; }
+function showText(t, ph){ const e=$('text'); e.textContent = t; e.className = ph?'ph':''; }
+
+// ---- 음성 인식
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec=null, buf='', timer=null, standby=false, wakeHeard=false, busy=false, wl=null;
+
+function resetTimer(){ clearTimeout(timer); timer = setTimeout(finish, SILENCE_MS); }
+
+async function finish(){
+  clearTimeout(timer); if (busy) return;
+  let t = buf.trim();
+  if (standby){ const m = WAKE_ANY.exec(t); if (!m){ buf=''; wakeHeard=false; return; } t = t.slice(m.index); }
+  buf=''; wakeHeard=false;
+  if (!t){ return; }
+  busy = true;
+  try{ rec && rec.abort(); }catch(e){}
+  setState('전송 중...','');
+  const res = await sendText(t);
+  if (res.ok){ showText('보냈습니다: '+res.text); setState('전송 완료','ok'); mode='sent'; }
+  else { showText('전송 실패: '+res.why+'\n\n'+t); setState('실패 - 다시 탭','') ; mode='err'; }
+  busy=false;
+  if (standby && res.ok) setTimeout(()=>{ if(standby) start(); }, 2500);
+}
+
+function start(){
+  if (!SR){ setState('이 브라우저는 음성 인식을 지원하지 않습니다(안드로이드 크롬 필요)',''); return; }
+  if (!KEY){ openSet(); return; }
+  stopRec(); buf=''; wakeHeard=false; busy=false;
+  rec = new SR(); rec.lang='ko-KR'; rec.interimResults=true; rec.continuous=true; rec.maxAlternatives=1;
+  rec.onstart = ()=>{ mode='listening'; setState(standby?'대기 중 - 「헤이 이디스」라고 말하세요':'듣는 중...','on'); showText('말씀하세요',true); };
+  rec.onresult = ev=>{
+    let s=''; for (let i=0;i<ev.results.length;i++) s += ev.results[i][0].transcript;
+    buf = s; const m = WAKE_ANY.exec(s);
+    if (standby){ if (m){ wakeHeard=true; showText(s.slice(m.index)); setState('듣는 중...','on'); resetTimer(); } }
+    else { showText(s); resetTimer(); }
+  };
+  rec.onerror = ev=>{
+    if (ev.error==='no-speech' || ev.error==='aborted') return;
+    const msg = ev.error==='not-allowed' ? '마이크 권한이 꺼져 있습니다. 주소창 자물쇠에서 마이크를 허용하세요' : '음성 인식 오류: '+ev.error;
+    setState(msg,''); mode='err';
+  };
+  rec.onend = ()=>{
+    if (busy) return;
+    if (buf.trim() && (!standby || wakeHeard)){ finish(); return; }
+    if (standby && mode!=='err'){ setTimeout(()=>{ if(standby&&!busy) start(); }, 300); return; }
+    if (mode==='listening'){ setState('들은 말이 없습니다 - 탭해서 다시','' ); mode='idle'; }
+  };
+  try{ rec.start(); }catch(e){ setState('시작 실패: '+e.message,''); }
+}
+function stopRec(){ clearTimeout(timer); if (rec){ rec.onend=null; try{rec.abort();}catch(e){} rec=null; } }
+
+$('mic').onclick = ()=>{ if (mode==='listening' && !standby){ finish(); } else { start(); } };
+$('cancel').onclick = ()=>{ buf=''; wakeHeard=false; stopRec(); mode='idle'; setState('취소했습니다',''); showText('말씀하세요',true); };
+$('standby').onclick = async ()=>{
+  standby = !standby;
+  $('standby').textContent = standby?'대기 모드 켜짐':'대기 모드 꺼짐'; $('standby').className = standby?'act':'';
+  if (standby){ try{ wl = await navigator.wakeLock.request('screen'); }catch(e){} start(); }
+  else { try{ wl && wl.release(); }catch(e){} stopRec(); mode='idle'; setState('대기 모드를 껐습니다','' ); }
+};
+document.addEventListener('visibilitychange', ()=>{
+  if (document.visibilityState==='visible' && standby){ navigator.wakeLock && navigator.wakeLock.request('screen').then(x=>wl=x).catch(()=>{}); start(); }
+});
+
+// ---- 설정
+function openSet(){ $('kin').value = KEY; $('set').style.display='block'; }
+$('gear').onclick = openSet;
+$('kclose').onclick = ()=>{ $('set').style.display='none'; };
+$('ksave').onclick = ()=>{ const v=$('kin').value.trim(); if(!v) return; KEY=v; localStorage.setItem('edith_k',v); $('set').style.display='none'; start(); checkSess(); };
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.edith = {sendText};   // 시험용
+window.addEventListener('load', ()=>{
+  $('ttl').textContent = LBL;
+  document.documentElement.style.setProperty('--c', TO==='column' ? '#ea580c' : '#2563eb');
+  const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = '#111827';
+  if (!KEY) openSet(); else { start(); checkSess(); }
+});
+</script>
+</body>
+</html>
+
+
