@@ -198,12 +198,16 @@ function dedupe(s){
   if (n % 2 === 0 && n >= 2 && w.slice(0,n/2).join(' ') === w.slice(n/2).join(' ')) w = w.slice(0,n/2);   // 문장 통째 두 번
   return w.join(' ');
 }
-function start(){
+let openedAt = Date.now(), retries = 0;
+function start(isRetry){
+  if (!isRetry){ openedAt = Date.now(); retries = 0; }
   if (!SR){ setState('이 브라우저는 음성 인식을 지원하지 않습니다(안드로이드 크롬 필요)',''); return; }
   if (!KEY){ openSet(); return; }
   stopRec(); buf=''; wakeHeard=false; busy=false;
   rec = new SR(); rec.lang='ko-KR'; rec.interimResults=true; rec.continuous=true; rec.maxAlternatives=1;
-  rec.onstart = ()=>{ mode='listening'; setState(standby?'대기 중 - 「헤이 이디스」라고 말하세요':'듣는 중...','on'); showText('말씀하세요',true); };
+  // 12/8: 마이크가 실제로 열린 순간(audiostart)에 「말씀하세요」+짧은 진동 — 그 전에 말하면 앞말이 잘렸다
+  rec.onstart = ()=>{ mode='listening'; setState(standby?'대기 중 - 「헤이 이디스」라고 말하세요':'마이크 여는 중…','on'); showText(standby?'말씀하세요':'잠깐만요…',true); };
+  rec.onaudiostart = ()=>{ if(!standby){ setState('듣는 중... 말씀하세요','on'); showText('말씀하세요',true); } try{ navigator.vibrate && navigator.vibrate(40); }catch(e){} };
   rec.onresult = ev=>{
     let s=''; for (let i=0;i<ev.results.length;i++) s = mergeTr(s, ev.results[i][0].transcript);
     buf = s; const m = WAKE_ANY.exec(s);
@@ -219,6 +223,8 @@ function start(){
     if (busy) return;
     if (buf.trim() && (!standby || wakeHeard)){ finish(); return; }
     if (standby && mode!=='err'){ setTimeout(()=>{ if(standby&&!busy) start(); }, 300); return; }
+    // 12/8: 켜자마자 몇 초 안에 끊기면(크롬이 마이크를 늦게 넘겨 줌) 조용히 다시 듣는다 — 최대 2번
+    if (mode==='listening' && retries < 2 && Date.now() - openedAt < 12000){ retries++; setTimeout(()=>{ if(!busy) start(true); }, 150); return; }
     if (mode==='listening'){ setState('들은 말이 없습니다 - 탭해서 다시','' ); mode='idle'; }
   };
   try{ rec.start(); }catch(e){ setState('시작 실패: '+e.message,''); }
@@ -234,7 +240,9 @@ $('standby').onclick = async ()=>{
   else { try{ wl && wl.release(); }catch(e){} stopRec(); mode='idle'; setState('대기 모드를 껐습니다','' ); }
 };
 document.addEventListener('visibilitychange', ()=>{
-  if (document.visibilityState==='visible' && standby){ navigator.wakeLock && navigator.wakeLock.request('screen').then(x=>wl=x).catch(()=>{}); start(); }
+  if (document.visibilityState!=='visible') return;
+  if (standby){ navigator.wakeLock && navigator.wakeLock.request('screen').then(x=>wl=x).catch(()=>{}); start(); }
+  else if (KEY && !busy && mode!=='listening'){ start(); checkSess(); }   // 12/8: 최근 앱에서 다시 열어도 바로 듣기
 });
 
 // ---- 설정
@@ -254,8 +262,9 @@ window.addEventListener('load', ()=>{
   document.body.dataset.st='idle';
   document.documentElement.style.setProperty('--c', TO==='column' ? '#ea580c' : '#2563eb');
   const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = '#111827';
-  if (!KEY) openSet(); else { start(); checkSess(); }
 });
+// 12/8: 화면 그림·글꼴(load)까지 기다리지 않고 스크립트가 읽히는 즉시 듣기 시작
+if (!KEY) openSet(); else { start(); checkSess(); }
 </script>
 </body>
 </html>
