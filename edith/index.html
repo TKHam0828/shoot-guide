@@ -110,6 +110,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #58e0ff;outline-off
 </div>
 
 <script>
+const APP_VER = '261210a';   // 12/10 진행 칩: 읽은 세션(마스터/칼럼) 정확 표시 + 회신 도착 칩
 const SERVER = 'https://ntfy.sh';
 const PREFIX = '[앱] ';
 const SILENCE_MS = 1500;
@@ -166,19 +167,30 @@ async function checkSess(){
 
 // ---- 보낸 뒤 3단계 확인
 async function track(mid){
-  const col = TO!=='master', seen={};   // 12/9 마스터 밖의 모든 대상은 「전달됨」 단계까지 본다
+  /* 12/10 칩을 읽은 세션 기준으로 정확히 표시. PC 감시대기가 read 단계 note에 읽은 세션(master|column|<ID>)을 싣는다.
+     - 대상 직행: PC 접수 → ○○이 읽음 → 회신 도착
+     - 마스터 대상: PC 접수 → 마스터가 읽음 → 회신 도착
+     - 다른 대상인데 마스터가 대신 받음(그 세션 대기 꺼짐): PC 접수 → 마스터가 읽음 → ○○에 전달됨 → 회신 도착
+     (옛 PC 코드는 note가 비어 있음 → 마스터가 읽은 것으로 본다) */
+  const seen={}; let by='';   // by = read 단계에서 알려 준 읽은 세션
+  const bypass = ()=> TO!=='master' && !!seen.read && by!==TO;
   const draw = ()=>{
-    const it=[['pc','PC 접수'],['read','마스터가 읽음']].concat(col?[['delivered',sessName(TO)+'에 전달됨']]:[]);
+    const n0 = sessName(seen.read ? (by||'master') : TO), c0 = n0.charCodeAt(n0.length-1);
+    const rn = n0 + ((c0>=0xAC00 && c0<=0xD7A3 && (c0-0xAC00)%28!==0) ? '이' : '가') + ' 읽음';   // 받침 있으면 이, 없으면 가
+    const it=[['pc','PC 접수'],['read',rn]].concat(bypass()?[['delivered',sessName(TO)+'에 전달됨']]:[]).concat([['done','회신 도착']]);
     $('stg').innerHTML = it.map(([k,n])=>'<span class="'+(seen[k]?'d':'')+'">'+(seen[k]?'✔ ':'○ ')+n+'</span>').join('');
   };
-  draw(); const t0=Date.now(); const last = col?'delivered':'read';
-  while (Date.now()-t0 < 60000){
+  draw(); const t0=Date.now(); let buzzed=0;
+  while (Date.now()-t0 < 600000){
     await new Promise(r=>setTimeout(r,2000));
-    try{ (await J('-rp/json?poll=1&since=3m')).filter(m=>m.id===mid).forEach(m=>{ seen[m.stage]=1; }); }catch(e){}
-    draw(); if (seen[last]) { buzz([40,60,40]); return; }
+    try{ (await J('-rp/json?poll=1&since=10m')).filter(m=>m.id===mid).forEach(m=>{ seen[m.stage]=1; if (m.stage==='read') by = m.note||'master'; }); }catch(e){}
+    draw();
+    const step = seen.done ? 2 : (seen.read && (!bypass() || seen.delivered)) ? 1 : 0;   // 1=읽힘(전달 포함) 2=회신 도착
+    if (step>buzzed){ buzzed=step; buzz([40,60,40]); }
+    if (seen.done) return;
     if (seen.confirm && !seen.pc){ $('stg').insertAdjacentHTML('beforeend','<span class="w">폰 알림에서 [보내기]를 눌러 주세요</span>'); }
+    if (!seen.read && Date.now()-t0 > 60000){ $('stg').innerHTML += '<span class="w">'+(!seen.pc?'PC가 받지 못했습니다(꺼져 있음?)':'세션이 응답하지 않습니다(꺼져 있거나 바쁨)')+'</span>'; return; }
   }
-  $('stg').innerHTML += '<span class="w">'+(!seen.pc?'PC가 받지 못했습니다(꺼져 있음?)':'세션이 응답하지 않습니다(꺼져 있거나 바쁨)')+'</span>';
 }
 function buzz(p){ try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} }
 
