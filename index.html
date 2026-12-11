@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1fae8a">
 <meta name="robots" content="noindex, nofollow">
-<meta name="app-version" content="v3.22">
+<meta name="app-version" content="v3.23">
 <meta name="description" content="식당 촬영 가이드 - 단계별 예시를 보며 그대로 찍고 저장하는 앱">
 <title>식당 촬영 가이드</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -278,7 +278,7 @@ body{word-break:keep-all;overflow-wrap:break-word;}
       <button id="btn-start-cam" class="btn btn-primary btn-lg" style="width:100%">시작하기</button>
       <button id="btn-start-set" class="btn btn-secondary" style="width:100%" type="button">카메라 설정</button>
       <div class="foot">
-        <div class="ver" id="ver0">식당 촬영 가이드 v3.22</div>
+        <div class="ver" id="ver0">식당 촬영 가이드 v3.23</div>
       </div>
     </div>
   </section>
@@ -304,7 +304,7 @@ body{word-break:keep-all;overflow-wrap:break-word;}
         <p class="fine">찍어 둔 영상이 이 폰에서 모두 지워져요.</p>
       </div>
       <div class="foot">
-        <p class="ver" id="ver">식당 촬영 가이드 v3.22</p>
+        <p class="ver" id="ver">식당 촬영 가이드 v3.23</p>
       </div>
     </div>
     <div class="sum-actions">
@@ -735,8 +735,8 @@ let _share = {mode:"none", batches:[], idx:0, listMode:"none"};
 /* v3.22: 공유하면 드라이브가 파일 이름을 share123…mp4 로 바꾼다. 그래서 목록(이름·바이트 크기)을 함께 넘기고, PC 소스복원.py 가 바이트 크기로 원래 이름을 되살린다 */
 function listShareFiles(es, batches){
   const L = buildList(es, shopName(), dayOfClips());
+  /* v3.23: 안드로이드 크롬 공유 허용 목록에 .json 이 없어 canShare 는 통과해도 share() 가 NotAllowedError 로 막혔다(12/11 사장님 화면) → .txt 만 보낸다(내용은 같은 JSON, 소스복원.py 가 그대로 읽음) */
   const cands = [
-    [new File([L.json], "00_촬영목록.json", {type:"application/json"}), "json"],
     [new File([L.json], "00_촬영목록.txt", {type:"text/plain"}), "txt"]
   ];
   for (const [f, mode] of cands){ if (batches.length && canShareFiles(batches[0].concat([f]))) return {file:f, mode}; }
@@ -803,6 +803,13 @@ async function shareAll(){
     shareLabel();
   }catch(e){
     if (e && e.name === "AbortError") return;
+    /* v3.23: 목록 파일 때문에 막혔을 수 있다 → 목록을 빼고 영상만 남긴 뒤 한 번 더 누르게 한다(같은 클릭 안에서 재시도는 브라우저가 막는다) */
+    if (e && e.name === "NotAllowedError" && _share.listMode !== "none"){
+      _share.batches = _share.batches.map(b=>b.filter(f=>!/^00_촬영목록/.test(f.name)));
+      _share.listMode = "none";
+      showStat("공유창이 목록 파일을 받지 않았어요. 영상만 보내도록 바꿨으니 「공유」를 한 번 더 눌러 주세요.", true);
+      return;
+    }
     const sz = (files.reduce((a,f)=>a + f.size, 0)/1048576).toFixed(0);
     showStat(`공유창을 열지 못했어요(${(e && e.name) || "오류"} · ${files.length}개 ${sz}MB). ` + SHARE_TIP, true);
   }
