@@ -152,17 +152,24 @@ function showSess(s){
   else if (v===null || v===undefined){ dot.className='y'; tx.textContent=name+' 확인 불가 (보내면 마스터가 전달)'; }
   else { dot.className=''; tx.textContent=name+' 꺼짐/오래됨 - PC는 켜져 있음'; }
 }
-async function checkSess(){
-  if (!KEY) return; const mid = rid();
+async function checkSess(tries){
+  if (!KEY){ $('sesst').textContent='채널 키 없음 - 설정에서 키 넣기'; return; }
+  tries = tries||0; const mid = rid(); let pinged = false;
+  try{ const p = await fetch(SERVER+'/'+encodeURIComponent(KEY), {method:'POST', body:'[핑:'+mid+']'}); pinged = p.ok; }catch(e){}
   try{
-    await fetch(SERVER+'/'+encodeURIComponent(KEY), {method:'POST', body:'[핑:'+mid+']'});
     for (let i=0;i<6;i++){
       await new Promise(r=>setTimeout(r,1500));
-      const ms = await J('-st/json?poll=1&since=1m'.replace('/json','/json'));
+      const ms = await J('-st/json?poll=1&since=1m');
       const hit = ms.filter(m=>m.re===mid).pop(); if (hit){ showSess(hit); return; }
     }
+    // 12/18: 핑 응답이 없으면 최근 10분 하트비트로 대신 판단
+    const recent = (await J('-st/json?poll=1&since=10m')).filter(m=>m.pc).pop();
+    if (recent){ showSess(recent); return; }
     showSess(null);
-  }catch(e){ $('sesst').textContent='상태 확인 실패(인터넷)'; }
+  }catch(e){
+    if (tries < 2){ $('sesst').textContent='연결 재시도 중... ('+(tries+1)+')'; setTimeout(()=>checkSess(tries+1), 3000); return; }
+    $('sesst').textContent='상태 확인 실패 - '+(pinged?'읽기':'전송')+' 오류: '+String(e.message||e).slice(0,40);
+  }
 }
 
 // ---- 보낸 뒤 3단계 확인
